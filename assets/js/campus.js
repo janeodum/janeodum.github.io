@@ -5,11 +5,12 @@ async function initializeCampus() {
   const enter = root.querySelector("[data-world-enter]");
   const loading = root.querySelector("[data-world-loading]");
   try {
-    const THREE = await import("./three/three.module.min.js");
-    createCampus(THREE, root);
+    const [THREE, { createCampusEffects }] = await Promise.all([import("./three/three.module.min.js"), import("./campus-effects.js")]);
+    createCampus(THREE, root, createCampusEffects);
   } catch (error) {
     console.warn("The 3D campus could not start.", error);
     enter.hidden = true;
+    root.querySelector("[data-world-tour]").hidden = true;
     loading.textContent = "3D is unavailable on this browser. Use the crew links below to explore my work.";
     root.querySelector(".campus-arrival-kicker").textContent = "WELCOME TO MY CAMPUS";
   }
@@ -17,7 +18,7 @@ async function initializeCampus() {
 
 initializeCampus();
 
-function createCampus(T, root) {
+function createCampus(T, root, createCampusEffects) {
   const $ = (selector) => root.querySelector(selector);
   const canvas = $("[data-world-canvas]");
   const viewport = $("[data-world-viewport]");
@@ -30,7 +31,7 @@ function createCampus(T, root) {
       id: "research",
       name: "NOVA",
       role: "The research companion",
-      color: "#67e8f9",
+      color: "#fb923c",
       x: -6,
       z: -2,
       destination: "Research lab",
@@ -54,7 +55,7 @@ function createCampus(T, root) {
       id: "publications",
       name: "ATLAS",
       role: "The keeper of knowledge",
-      color: "#c4b5fd",
+      color: "#d8bf88",
       x: -6,
       z: 4,
       destination: "Paper archive",
@@ -66,7 +67,7 @@ function createCampus(T, root) {
       id: "about",
       name: "PIXEL",
       role: "Your campus guide",
-      color: "#f9a8d4",
+      color: "#a3ad80",
       x: 6,
       z: 4,
       destination: "Jane’s corner",
@@ -103,19 +104,19 @@ function createCampus(T, root) {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   const scene = new T.Scene();
-  scene.background = new T.Color("#0c1629");
-  scene.fog = new T.FogExp2("#0c1629", 0.008);
+  scene.background = new T.Color("#1c1917");
+  scene.fog = new T.FogExp2("#1c1917", 0.008);
   const camera = new T.PerspectiveCamera(43, 1, 0.1, 160);
-  const hemi = new T.HemisphereLight("#bbdfff", "#27405e", 2.8);
+  const hemi = new T.HemisphereLight("#f5f1e9", "#45423e", 2.4);
   scene.add(hemi);
-  const sun = new T.DirectionalLight("#fff0d7", 4);
+  const sun = new T.DirectionalLight("#fff8ee", 3);
   sun.position.set(-12, 24, 13);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 70 });
   sun.shadow.normalBias = 0.04;
   scene.add(sun);
-  const rim = new T.DirectionalLight("#5c9dff", 2.2);
+  const rim = new T.DirectionalLight("#e9d8b8", 1.2);
   rim.position.set(10, 12, -15);
   scene.add(rim);
 
@@ -127,8 +128,8 @@ function createCampus(T, root) {
         key,
         new T.MeshStandardMaterial({
           color,
-          roughness: 0.45,
-          metalness: 0.25,
+          roughness: 0.75,
+          metalness: 0.12,
           ...(glow ? { emissive: color, emissiveIntensity: 0.65 } : {}),
           ...(transparent ? { transparent: true, opacity: 0.32, depthWrite: false, side: T.DoubleSide } : {}),
         })
@@ -159,144 +160,223 @@ function createCampus(T, root) {
   }
   const island = new T.Group();
   scene.add(island);
-  mesh(island, "cylinder", "#253e58", [0, -0.6, 0], [14.5, 1.25, 14.5]);
-  mesh(island, "cylinder", "#455e74", [0, -0.02, 0], [14.35, 0.22, 14.35]);
-  mesh(island, "cylinder", "#13263c", [0, -1.5, 0], [13.5, 0.7, 13.5]);
-  const bottom = mesh(island, "cone", "#14273f", [0, -3.5, 0], [13.3, 4, 13.3]);
-  bottom.rotation.z = Math.PI;
-  ring(island, 14.45, 0.055, "#59bddd", 0, -0.25, 0);
-  ring(island, 13.4, 0.045, "#467baf", 0, -1.85, 0);
-  ring(island, 11.6, 0.045, "#8da9bc", 0, 0.12, 0, true, false);
-  for (let i = 0; i < 24; i++) {
-    const a = (i * Math.PI) / 12;
-    const panel = mesh(
-      island,
-      "box",
-      i % 3 === 0 ? "#6ce5ec" : "#334e69",
-      [Math.cos(a) * 14.2, -0.65, Math.sin(a) * 14.2],
-      [1.5, 0.25, 0.08],
-      i % 3 === 0
-    );
-    panel.rotation.y = -a + Math.PI / 2;
+  const palette = { clay: "#bb653d", orange: "#f97316", cream: "#e6d5b5", ink: "#292524", brass: "#b59456", olive: "#78815b", leaf: "#506047" };
+  // A cut-away architectural model: uneven corners and a thick, bevelled earth base.
+  const outline = new T.Shape();
+  [
+    [-10, -13],
+    [6, -14],
+    [13, -9],
+    [15, 2],
+    [11, 11],
+    [2, 14],
+    [-11, 12],
+    [-15, 3],
+    [-14, -7],
+  ].forEach(([x, z], i) => (i ? outline.lineTo(x, -z) : outline.moveTo(x, -z)));
+  outline.closePath();
+  const landGeometry = new T.ExtrudeGeometry(outline, {
+    depth: 1.1,
+    bevelEnabled: true,
+    bevelSegments: 3,
+    steps: 1,
+    bevelSize: 0.35,
+    bevelThickness: 0.28,
+  });
+  const land = mesh(island, landGeometry, "#57534e", [0, -1.2, 0], [1, 1, 1]);
+  land.rotation.x = -Math.PI / 2;
+  const lower = mesh(island, landGeometry, "#302d29", [0, -2, 0], [0.97, 0.97, 0.97]);
+  lower.rotation.x = -Math.PI / 2;
+  const obstacles = [{ x: 0, z: 0, r: 2.5 }];
+  const rotators = [];
+  function slab(parent, x, y, z, w, h, d, color) {
+    return mesh(parent, "box", color, [x, y, z], [w, h, d]);
   }
-  // Radiating paths connect the campus quadrants.
-  for (const [x, z] of [
+  // Pale stone paths feel like a place to wander, rather than glowing spokes.
+  function pathTo(x, z) {
+    const length = Math.hypot(x, z),
+      angle = Math.atan2(x, z);
+    const path = slab(island, x / 2, 0.14, z / 2, 1.6, 0.12, length, "#a99a7f");
+    path.rotation.y = angle;
+    for (let i = 1.5; i < length; i += 1.4) {
+      const joint = slab(island, Math.sin(angle) * i, 0.21, Math.cos(angle) * i, 1.55, 0.012, 0.035, "#74674f");
+      joint.rotation.y = angle;
+    }
+  }
+  [
     [-8, -6],
     [8, -6],
     [-8, 6],
     [8, 6],
     [0, 10],
     [0, -10],
-  ]) {
-    const length = Math.hypot(x, z);
-    const path = mesh(island, "box", "#647e92", [x / 2, 0.105, z / 2], [1.7, 0.06, length]);
-    path.rotation.y = Math.atan2(x, z);
-    const line = mesh(island, "box", "#80c5ce", [x / 2, 0.145, z / 2], [0.06, 0.015, length], true);
-    line.rotation.y = path.rotation.y;
-  }
-  const obstacles = [{ x: 0, z: 0, r: 2.5 }];
-  const rotators = [];
+  ].forEach((p) => pathTo(...p));
   function station(x, z, color) {
     const group = new T.Group();
     group.position.set(x, 0, z);
     island.add(group);
-    mesh(group, "cylinder", "#233c54", [0, 0.13, 0], [2.7, 0.22, 2.7]);
-    ring(group, 2.6, 0.045, color, 0, 0.26, 0);
+    slab(group, 0, 0.22, 0, 5.4, 0.35, 5.1, color);
     obstacles.push({ x, z, r: 2.45 });
     return group;
   }
-  // NOVA's observatory: glass hemisphere, telescope and orbiting satellite.
-  const lab = station(-8, -6, "#67e8f9");
-  mesh(lab, "cylinder", "#c9dce5", [0, 0.65, 0], [1.9, 1, 1.9]);
-  mesh(lab, new T.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), "#67c7e0", [0, 1.15, 0], [1.9, 1.9, 1.9], false, true);
-  ring(lab, 1.9, 0.08, "#cfebf5", 0, 1.15, 0, true, false);
-  const domeRib = ring(lab, 1.9, 0.055, "#b9e6f5", 0, 1.15, 0, false, false);
-  domeRib.rotation.y = Math.PI / 2;
-  mesh(lab, "cylinder", "#1b354d", [0, 1.3, 0], [0.3, 1.8, 0.3]);
-  const telescope = mesh(lab, "cylinder", "#e3f0f4", [0, 2.3, 0], [0.32, 1.8, 0.32]);
-  telescope.rotation.z = -0.7;
-  const orbiter = new T.Group();
-  lab.add(orbiter);
-  mesh(orbiter, "sphere", "#83efff", [2.3, 3.7, 0], [0.16, 0.16, 0.16], true);
-  ring(lab, 2.3, 0.025, "#355c7b", 0, 3.7, 0);
-  rotators.push({ object: orbiter, axis: "y", speed: 0.3 });
-  // BOLT's workshop: modular orange gantry and solar arrays.
-  const workshop = station(8, -6, "#fdba74");
-  mesh(workshop, "box", "#c3d2dc", [0, 1.15, 0], [3.4, 1.9, 2.6]);
-  mesh(workshop, "box", "#15273b", [0, 1.15, 1.32], [2.2, 1.35, 0.08]);
-  for (const x of [-1.55, 1.55]) mesh(workshop, "box", "#df8c55", [x, 1.4, 0], [0.35, 2.7, 3]);
-  mesh(workshop, "box", "#f5af71", [0, 2.65, 0], [3.5, 0.4, 3.1]);
-  for (const x of [-0.9, 0, 0.9]) {
-    const solar = mesh(workshop, "box", "#285877", [x, 3.02, 0], [0.8, 0.12, 2.5]);
-    solar.rotation.x = 0.2;
-    for (const z of [-0.7, 0, 0.7]) mesh(workshop, "box", "#67c9dd", [x, 3.12, z], [0.72, 0.02, 0.025], true);
+  // Lettering belongs to the architecture, not another floating HUD panel.
+  function sign(parent, text, x, y, z, width = 3, color = "#e6d5b5", ink = "#292524") {
+    const textureCanvas = document.createElement("canvas");
+    textureCanvas.width = 512;
+    textureCanvas.height = 128;
+    const ctx = textureCanvas.getContext("2d");
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 512, 128);
+    ctx.fillStyle = ink;
+    ctx.font = "600 42px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 256, 68);
+    const texture = new T.CanvasTexture(textureCanvas);
+    texture.colorSpace = T.SRGBColorSpace;
+    const panel = new T.Mesh(new T.PlaneGeometry(width, width / 4), new T.MeshStandardMaterial({ map: texture, roughness: 0.9 }));
+    panel.position.set(x, y, z);
+    parent.add(panel);
+    return panel;
   }
-  for (const x of [-0.7, 0.7]) mesh(workshop, "box", "#fdba74", [x, 1.2, 1.39], [0.45, 0.65, 0.05], true);
-  // ATLAS's archive: a crystalline tower surrounded by three data stacks.
-  const archive = station(-8, 6, "#c4b5fd");
-  for (let i = 0; i < 5; i++) {
-    const floor = mesh(archive, "hex", i % 2 ? "#647d9b" : "#bdcddd", [0, 0.5 + i * 0.53, 0], [1.5, 0.38, 1.5]);
-    floor.rotation.y = i * 0.12;
-    ring(archive, 1.12, 0.035, "#b3a4ff", 0, 0.75 + i * 0.53, 0);
+  function plant(parent, x, z, size = 1) {
+    mesh(parent, "cylinder", palette.clay, [x, 0.3 * size, z], [0.38 * size, 0.6 * size, 0.38 * size]);
+    for (let i = 0; i < 5; i++) {
+      const a = i * 2.4;
+      const leaf = mesh(
+        parent,
+        "sphere",
+        i % 2 ? palette.leaf : palette.olive,
+        [x + Math.cos(a) * 0.28 * size, (0.8 + i * 0.12) * size, z + Math.sin(a) * 0.28 * size],
+        [0.18 * size, 0.52 * size, 0.12 * size]
+      );
+      leaf.rotation.z = Math.cos(a) * 0.65;
+      leaf.rotation.x = Math.sin(a) * 0.5;
+    }
   }
-  const archiveCrystal = mesh(archive, "crystal", "#c4b5fd", [0, 4.1, 0], [0.65, 1.2, 0.65], true);
-  rotators.push({ object: archiveCrystal, axis: "y", speed: 0.4 });
-  for (const x of [-1.95, 1.95])
-    for (let i = 0; i < 3; i++) mesh(archive, "box", i % 2 ? "#7d8cb8" : "#d6daf2", [x, 0.4 + i * 0.37, 0.1], [0.6, 0.25, 1.2]);
-  // PIXEL's garden: a holographic graduation monument and a quiet bench.
-  const garden = station(8, 6, "#f9a8d4");
-  mesh(garden, "cylinder", "#b4cad5", [0, 0.65, 0], [1.3, 0.85, 1.3]);
-  mesh(garden, "cylinder", "#556b89", [0, 1.4, 0], [0.9, 0.75, 0.9]);
-  const cap = mesh(garden, "box", "#d9c3e5", [0, 1.9, 0], [2.4, 0.15, 2.4]);
-  cap.rotation.y = 0.35;
-  mesh(garden, "cylinder", "#f9a8d4", [0.85, 1.4, 0.8], [0.035, 0.9, 0.035], true);
-  const halo = ring(garden, 1.65, 0.045, "#f9a8d4", 0, 2.7, 0);
-  halo.rotation.z = 0.2;
-  rotators.push({ object: halo, axis: "z", speed: 0.12 });
-  mesh(garden, "box", "#ddbd9c", [0, 0.55, 2.05], [1.8, 0.2, 0.5]);
-  for (const x of [-0.65, 0.65]) mesh(garden, "box", "#22384d", [x, 0.3, 2.05], [0.15, 0.5, 0.3]);
-
-  // Central quantum garden, with intersecting orbital rings.
-  mesh(island, "cylinder", "#213951", [0, 0.35, 0], [2.3, 0.5, 2.3]);
-  mesh(island, "cylinder", "#83a6ba", [0, 0.65, 0], [1.8, 0.14, 1.8]);
-  mesh(island, "cylinder", "#142b43", [0, 1.1, 0], [0.65, 0.9, 0.65]);
-  const core = mesh(island, "sphere", "#8ce7ec", [0, 2.65, 0], [0.75, 0.75, 0.75], true);
-  const rings = new T.Group();
-  rings.position.y = 2.65;
-  island.add(rings);
-  for (let i = 0; i < 3; i++) {
-    const orbit = ring(rings, 1.35 + i * 0.2, 0.045, i === 1 ? "#f9b66d" : "#a5f3fc", 0, 0, 0, false);
-    orbit.rotation.set(i * 1.04, 0.5 + i * 0.7, 0.3);
+  // Research: an ivory observatory with a copper roof, stairs, and a real instrument.
+  const lab = station(-8, -6, "#7f775e");
+  mesh(lab, "cylinder", palette.cream, [0, 1.1, 0], [1.85, 1.8, 1.85]);
+  const roof = mesh(lab, new T.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), palette.clay, [0, 2, 0], [2, 1.9, 2]);
+  mesh(lab, "box", palette.ink, [0, 1.2, 1.79], [0.9, 1.45, 0.15]);
+  for (const x of [-1.25, 1.25]) slab(lab, x, 1.35, 1.4, 0.35, 0.7, 0.18, "#655e4e");
+  for (let i = 0; i < 3; i++) slab(lab, 0, 0.18 + i * 0.16, 2.2 - i * 0.22, 1.4, 0.18, 0.5, palette.cream);
+  const telescopePivot = new T.Group();
+  telescopePivot.position.set(0.1, 3.25, 0.2);
+  lab.add(telescopePivot);
+  telescopePivot.rotation.z = -0.7;
+  mesh(telescopePivot, "cylinder", palette.ink, [0, 0.3, 0], [0.27, 1.9, 0.27]);
+  mesh(telescopePivot, "cylinder", palette.brass, [0, 1.3, 0], [0.4, 0.18, 0.4]);
+  sign(lab, "01 / RESEARCH", 0, 2.35, 1.94, 2.35);
+  plant(lab, -2, 1.7, 0.7);
+  // Projects: an open-front fabrication shed with an orange sawtooth canopy.
+  const workshop = station(8, -6, "#a46642");
+  slab(workshop, 0, 1.5, -1.25, 4.5, 2.7, 0.35, palette.cream);
+  for (const x of [-2.1, 2.1]) slab(workshop, x, 1.6, 0, 0.32, 2.8, 3.1, palette.ink);
+  for (let i = 0; i < 4; i++) {
+    const canopy = slab(workshop, -1.7 + i * 1.1, 3.25, 0, 1.2, 0.2, 3.9, i % 2 ? "#d77a37" : palette.orange);
+    canopy.rotation.z = -0.12;
   }
-  rotators.push({ object: rings, axis: "y", speed: 0.23 });
-  const coreLight = new T.PointLight("#6ee7ff", 14, 11, 2);
-  coreLight.position.set(0, 3, 0);
+  slab(workshop, 0, 1.05, 0.2, 3, 0.22, 1.2, palette.brass);
+  for (const x of [-1.2, 1.2]) slab(workshop, x, 0.6, 0.2, 0.15, 1, 0.8, palette.ink);
+  mesh(workshop, "box", palette.clay, [-0.7, 1.4, 0.2], [0.6, 0.5, 0.5]);
+  mesh(workshop, "sphere", palette.olive, [0.7, 1.4, 0.2], [0.3, 0.3, 0.3]);
+  for (let i = 0; i < 5; i++) slab(workshop, -1.5 + i * 0.65, 2, -1.02, 0.1, 0.6, 0.1, palette.ink);
+  sign(workshop, "02 / BUILD", 0, 2.85, 1.97, 3.3, palette.orange);
+  for (let i = 0; i < 3; i++) slab(workshop, 2.2, 0.5 + i * 0.4, 1.6, 0.8, 0.37, 0.8, i % 2 ? palette.cream : palette.clay);
+  // Papers: a stepped terracotta archive, books visible through the open shelves.
+  const archive = station(-8, 6, "#756957");
+  slab(archive, 0, 1.7, 0, 3.8, 3, 2.3, palette.clay);
+  slab(archive, -0.7, 3.5, -0.3, 2.4, 0.8, 1.8, palette.cream);
+  slab(archive, 0.4, 2.1, 1.2, 2.5, 2.5, 0.12, palette.ink);
+  for (let shelf = 0; shelf < 3; shelf++) {
+    slab(archive, 0.4, 1 + shelf * 0.75, 1.4, 2.8, 0.13, 0.65, palette.brass);
+    for (let b = 0; b < 6; b++) {
+      const book = slab(
+        archive,
+        -0.7 + b * 0.42,
+        1.32 + shelf * 0.75,
+        1.35,
+        0.25,
+        0.45 + (b % 2) * 0.13,
+        0.35,
+        [palette.cream, palette.olive, "#c7773a"][b % 3]
+      );
+      if (b === 4) book.rotation.z = -0.15;
+    }
+  }
+  sign(archive, "03 / PAPERS", 0, 3.12, 1.32, 2.9, palette.clay, palette.cream);
+  for (let i = 0; i < 3; i++) slab(archive, -1.9, 0.25 + i * 0.22, 1.3 - i * 0.3, 0.8, 0.22, 1.4, palette.cream);
+  // About Jane: an olive pergola, drawing desk, plants and a graduation cap.
+  const garden = station(8, 6, "#7c7755");
+  for (const x of [-1.8, 1.8]) for (const z of [-1.5, 1.5]) slab(garden, x, 1.65, z, 0.13, 3, 0.13, palette.cream);
+  for (let i = 0; i < 7; i++) slab(garden, -1.9 + i * 0.63, 3.25, 0, 0.25, 0.16, 3.8, palette.cream);
+  slab(garden, 0, 1.1, 0.1, 2.8, 0.18, 1.5, palette.clay);
+  for (const x of [-1.1, 1.1]) slab(garden, x, 0.6, 0.1, 0.13, 1, 0.8, palette.ink);
+  slab(garden, -0.45, 1.23, 0.3, 0.8, 0.04, 0.8, palette.cream);
+  mesh(garden, "cylinder", palette.ink, [0.7, 1.35, 0], [0.3, 0.28, 0.3]);
+  const cap = slab(garden, 0.7, 1.52, 0, 0.85, 0.08, 0.85, palette.ink);
+  cap.rotation.y = 0.3;
+  mesh(garden, "cylinder", palette.orange, [1, 1.28, 0.25], [0.02, 0.45, 0.02]);
+  sign(garden, "04 / JANE", 0, 2.8, 1.6, 2.8, palette.cream);
+  plant(garden, -1.4, -1, 1.1);
+  plant(garden, 1.5, 1.3, 0.8);
+  // A sculptural orange doorway anchors the garden. Its open centre frames the scene.
+  const archGeo = new T.TorusGeometry(1.55, 0.33, 12, 40, Math.PI);
+  const arch = mesh(island, archGeo, palette.orange, [0, 2.4, 0], [1, 1, 1]);
+  for (const x of [-1.55, 1.55]) slab(island, x, 1.3, 0, 0.66, 2.25, 0.66, palette.orange);
+  slab(island, 0, 0.32, 0, 4.3, 0.4, 2.7, "#786447");
+  sign(island, "J / O", 0, 3.45, 0.4, 1.5, palette.orange, "#292524");
+  const core = mesh(island, "crystal", palette.brass, [0, 1.9, 0], [0.42, 0.58, 0.42]);
+  rotators.push({ object: core, axis: "y", speed: 0.35 });
+  plant(island, -1.8, 1.2, 0.7);
+  plant(island, 1.8, -1, 0.9);
+  const coreLight = new T.PointLight("#fb923c", 5, 8, 2);
+  coreLight.position.set(0, 2.2, 1);
   scene.add(coreLight);
-  // Landing pad and a few sculptural plants soften the machinery.
-  mesh(island, "cylinder", "#1e3951", [0, 0.15, 8], [1.7, 0.2, 1.7]);
-  ring(island, 1.5, 0.04, "#a5f3fc", 0, 0.26, 8);
-  for (const [x, z] of [
-    [-11, -1],
-    [11, -1],
-    [-3, -11],
-    [3, -11],
-    [-10, 8],
-    [10, 8],
-    [-4, 11],
-    [4, 11],
+  // The arrival is a small doormat rather than a glowing spaceship landing pad.
+  slab(island, 0, 0.15, 8, 2.3, 0.08, 2.1, "#ae6c3d");
+  for (let i = 0; i < 5; i++) slab(island, 0, 0.2, 7.25 + i * 0.35, 2.2, 0.02, 0.03, palette.cream);
+  // Irregular planting beds and stones make the campus a lived-in landscape.
+  for (const [x, z, s] of [
+    [-11, -2, 1.2],
+    [11, 0, 1],
+    [-3, -10, 1.4],
+    [4, -11, 1],
+    [-10, 9, 0.9],
+    [10, 10, 1],
+    [-5, 10, 1.2],
+    [4, 11, 1],
   ]) {
-    mesh(island, "hex", "#273d56", [x, 0.28, z], [0.55, 0.5, 0.55]);
-    mesh(island, "cylinder", "#5e8a92", [x, 0.9, z], [0.08, 1.1, 0.08]);
-    mesh(island, "sphere", "#43868a", [x, 1.5, z], [0.6, 0.65, 0.6]);
-    mesh(island, "sphere", "#6ab3a8", [x + 0.3, 1.8, z], [0.42, 0.4, 0.42]);
+    const bed = mesh(island, "sphere", "#656e48", [x, 0.12, z], [1.2 * s, 0.2, 1.1 * s]);
+    plant(island, x, z, s);
+    for (let i = 0; i < 3; i++) mesh(island, "sphere", i % 2 ? "#8b805f" : "#b2a687", [x + (i - 1) * 0.65, 0.22, z + 0.7], [0.25, 0.17, 0.24]);
   }
-  // Small perimeter lamps define the edge without an invisible wall.
-  for (let i = 0; i < 12; i++) {
-    const a = (i * Math.PI) / 6,
-      x = Math.cos(a) * 12.8,
-      z = Math.sin(a) * 12.8;
-    mesh(island, "cylinder", "#213449", [x, 0.45, z], [0.09, 0.8, 0.09]);
-    mesh(island, "sphere", "#b7edf0", [x, 0.92, z], [0.16, 0.16, 0.16], true);
+  // One copper tree, offset behind the archive, gives the skyline a softer silhouette.
+  for (const [x, z, s] of [
+    [-11, 4, 1.2],
+    [11, -8, 1],
+    [1, -11, 0.85],
+  ]) {
+    const trunk = mesh(island, "cylinder", "#6a4a31", [x, 1.4 * s, z], [0.16 * s, 2.7 * s, 0.16 * s]);
+    trunk.rotation.z = 0.08;
+    for (const [dx, dy, dz] of [
+      [0, 3, 0],
+      [-0.65, 2.7, 0.3],
+      [0.6, 3.4, 0],
+      [0.3, 2.5, -0.6],
+    ])
+      mesh(island, "sphere", dy > 3 ? "#a4a26a" : "#75845a", [x + dx * s, dy * s, z + dz * s], [0.8 * s, 0.8 * s, 0.65 * s]);
+  }
+  for (const [x, z] of [
+    [-4, 9],
+    [3, 10],
+    [-11, -5],
+    [11, 4],
+    [4, -9],
+  ]) {
+    slab(island, x, 0.55, z, 0.08, 1, 0.08, palette.ink);
+    mesh(island, "sphere", "#f6c881", [x, 1.1, z], [0.15, 0.18, 0.15], true);
   }
 
   function robot(color, scale = 1, variant = 0) {
@@ -305,51 +385,116 @@ function createCampus(T, root) {
     group.scale.setScalar(scale);
     const body = new T.Group();
     group.add(body);
-    mesh(body, "sphere", "#dbe8ed", [0, 1.05, 0], [0.48, 0.62, 0.34]);
-    mesh(body, "box", "#19334c", [0, 1.15, 0.32], [0.38, 0.26, 0.08]);
-    mesh(body, "sphere", color, [0, 1.15, 0.38], [0.09, 0.09, 0.04], true);
     const head = new T.Group();
-    head.position.y = 1.9;
     body.add(head);
-    mesh(head, "sphere", "#edf5f5", [0, 0, 0], [0.58, 0.44, 0.43]);
-    mesh(head, "box", "#11243a", [0, -0.01, 0.36], [0.79, 0.35, 0.13]);
-    for (const x of [-0.2, 0.2]) mesh(head, "sphere", color, [x, 0, 0.445], [0.075, 0.1, 0.035], true);
-    mesh(head, "box", color, [0, -0.12, 0.445], [0.15, 0.025, 0.015], true);
-    for (const x of [-0.59, 0.59]) {
-      const ear = mesh(head, "cylinder", color, [x, 0, 0], [0.13, 0.12, 0.13]);
-      ear.rotation.z = Math.PI / 2;
-    }
-    mesh(head, "cylinder", "#647c92", [0, 0.55, 0], [0.035, 0.25, 0.035]);
-    mesh(head, "sphere", color, [0, 0.72, 0], [0.1, 0.1, 0.1], true);
-    if (variant === 1) mesh(head, "box", "#f7af63", [0, 0.35, 0], [1, 0.12, 0.8]);
-    if (variant === 2)
-      for (const x of [-0.2, 0.2]) {
-        const glasses = ring(head, 0.15, 0.025, color, x, 0, 0.47, false, false);
-        glasses.scale.setScalar(0.9);
-      }
-    if (variant === 3) mesh(head, "crystal", color, [0.42, 0.31, 0], [0.17, 0.17, 0.17], true);
     const arms = [],
-      legs = [];
+      legs = [],
+      eyes = [];
+    const dark = "#302a25",
+      cream = "#eee0c4",
+      metal = "#8b795d";
+    const isBuilder = variant === 1,
+      isArchivist = variant === 2,
+      isGardener = variant === 3,
+      isPlayer = variant === 4;
+    // Different bodies and proportions, not recolours of a shared silhouette.
+    if (isBuilder) {
+      slab(body, 0, 1.1, 0, 1.25, 1.2, 0.85, "#e57c29");
+      slab(body, 0, 1.18, 0.46, 0.7, 0.4, 0.08, dark);
+      for (let i = 0; i < 3; i++) slab(body, -0.2 + i * 0.2, 1.18, 0.51, 0.08, 0.2, 0.03, "#edc587");
+      for (const x of [-0.63, 0.63]) {
+        const tread = mesh(body, "cylinder", dark, [x, 0.3, 0], [0.36, 0.3, 0.36]);
+        tread.rotation.z = Math.PI / 2;
+        const hub = mesh(body, "cylinder", metal, [x * 1.2, 0.3, 0], [0.16, 0.04, 0.16]);
+        hub.rotation.z = Math.PI / 2;
+      }
+      head.position.y = 2;
+      slab(head, 0, 0, 0, 1.3, 0.72, 0.8, cream);
+      slab(head, 0, 0.44, 0, 1.5, 0.16, 1, "#e57c29");
+    } else if (isArchivist) {
+      mesh(body, "cylinder", "#99845d", [0, 1.15, 0], [0.4, 1.7, 0.4]);
+      slab(body, 0, 1.1, 0.4, 0.45, 0.72, 0.1, dark);
+      head.position.y = 2.35;
+      mesh(head, "sphere", cream, [0, 0, 0], [0.67, 0.45, 0.45]);
+      // A book satchel is visible even from behind.
+      slab(body, 0, 1.3, -0.42, 0.72, 0.9, 0.25, "#765b3e");
+      for (let i = 0; i < 3; i++) slab(body, -0.2 + i * 0.18, 1.45, -0.6, 0.13, 0.6, 0.15, i % 2 ? cream : "#ad6038");
+    } else if (isGardener) {
+      mesh(body, "sphere", "#7f8e62", [0, 1, 0], [0.6, 0.65, 0.45]);
+      slab(body, 0, 1.12, 0.43, 0.52, 0.6, 0.05, cream);
+      head.position.y = 1.85;
+      mesh(head, "sphere", cream, [0, 0, 0], [0.6, 0.5, 0.45]);
+      for (const x of [-0.23, 0.23]) {
+        const ear = slab(head, x, 0.65, -0.05, 0.14, 0.5, 0.15, "#7f8e62");
+        ear.rotation.z = x * -0.7;
+      }
+    } else if (isPlayer) {
+      mesh(body, "sphere", cream, [0, 1, 0], [0.5, 0.63, 0.4]);
+      slab(body, 0, 1.12, -0.42, 0.6, 0.65, 0.28, "#d36d2d");
+      head.position.y = 1.9;
+      mesh(head, "sphere", cream, [0, 0, 0], [0.65, 0.5, 0.46]);
+      mesh(body, "cylinder", "#f97316", [0, 1.55, 0], [0.38, 0.16, 0.38]);
+      const scarf = slab(body, 0.4, 1.35, -0.16, 0.22, 0.65, 0.08, "#f97316");
+      scarf.rotation.z = -0.25;
+    } else {
+      mesh(body, "sphere", cream, [0, 1.15, 0], [0.47, 0.75, 0.4]);
+      mesh(body, "cylinder", metal, [0, 1.7, 0], [0.2, 0.3, 0.2]);
+      head.position.y = 2.25;
+      mesh(head, "sphere", "#bc7950", [0, 0, 0], [0.68, 0.6, 0.56]);
+      const lens = mesh(head, "cylinder", dark, [0, 0, 0.5], [0.42, 0.2, 0.42]);
+      lens.rotation.x = Math.PI / 2;
+      const iris = mesh(head, "cylinder", "#edb477", [0, 0, 0.62], [0.28, 0.06, 0.28], true);
+      iris.rotation.x = Math.PI / 2;
+      mesh(head, "sphere", dark, [0, 0, 0.67], [0.13, 0.2, 0.04]);
+      mesh(head, "cylinder", metal, [0, 0.75, 0], [0.035, 0.4, 0.035]);
+      mesh(head, "sphere", "#f97316", [0, 0.99, 0], [0.12, 0.12, 0.12]);
+    }
+    if (variant !== 0) {
+      slab(head, 0, 0, 0.39, isBuilder ? 1.05 : 0.93, 0.34, 0.13, dark);
+      for (const x of [-0.22, 0.22]) {
+        const eye = mesh(head, "sphere", "#ffce8b", [x, 0, 0.48], [0.075, isGardener ? 0.08 : 0.12, 0.035], true);
+        eyes.push({ mesh: eye, height: eye.scale.y });
+        if (isArchivist) ring(head, 0.17, 0.035, metal, x, 0, 0.51, false, false);
+      }
+      slab(head, 0, -0.12, 0.49, 0.16, 0.025, 0.025, "#e9b77a");
+    }
     for (const side of [-1, 1]) {
       const arm = new T.Group();
-      arm.position.set(side * 0.58, 1.35, 0);
+      arm.position.set(side * (isBuilder ? 0.76 : 0.57), 1.4, 0);
       body.add(arm);
-      mesh(arm, "cylinder", "#a1b6c9", [0, -0.25, 0], [0.12, 0.5, 0.12]);
-      mesh(arm, "sphere", "#dfeaf1", [0, -0.55, 0], [0.16, 0.17, 0.16]);
+      mesh(arm, "cylinder", metal, [0, -0.25, 0], [0.11, 0.5, 0.11]);
+      mesh(arm, "sphere", isBuilder ? "#e57c29" : cream, [0, -0.55, 0], [0.17, 0.18, 0.17]);
       arms.push(arm);
       const leg = new T.Group();
       leg.position.set(side * 0.23, 0.55, 0);
       body.add(leg);
-      mesh(leg, "cylinder", "#6f859b", [0, -0.15, 0], [0.13, 0.35, 0.13]);
-      mesh(leg, "sphere", "#e0edf4", [0, -0.36, 0.1], [0.21, 0.17, 0.31]);
+      if (!isBuilder) {
+        mesh(leg, "cylinder", dark, [0, -0.16, 0], [0.13, 0.35, 0.13]);
+        mesh(leg, "sphere", isPlayer ? "#d36d2d" : cream, [0, -0.37, 0.1], [0.23, 0.17, 0.31]);
+      }
       legs.push(leg);
     }
-    return { group, body, head, arms, legs };
+    if (isBuilder) {
+      // A spanner held upright by the workshop mechanic.
+      slab(arms[1], 0, -0.2, 0.2, 0.12, 0.8, 0.1, metal);
+      ring(arms[1], 0.16, 0.055, metal, 0, 0.25, 0.2, false, false);
+    }
+    if (isArchivist) {
+      const book = slab(arms[0], 0, -0.45, 0.2, 0.45, 0.6, 0.23, "#a7603c");
+      book.rotation.z = 0.2;
+      slab(arms[0], 0, -0.45, 0.33, 0.35, 0.48, 0.025, cream);
+    }
+    if (isGardener) {
+      mesh(arms[0], "cylinder", "#c28b4a", [-0.15, -0.55, 0.25], [0.22, 0.38, 0.22]);
+      const spout = mesh(arms[0], "cylinder", "#c28b4a", [-0.43, -0.36, 0.25], [0.07, 0.45, 0.07]);
+      spout.rotation.z = -0.8;
+    }
+    return { group, body, head, arms, legs, eyes };
   }
-  const player = robot("#a5f3fc", 0.85);
+  const player = robot("#f97316", 1.05, 4);
   player.group.position.set(0, 0.2, 8);
   player.group.rotation.y = Math.PI;
-  ring(player.group, 0.7, 0.025, "#67e8f9", 0, 0.03, 0);
+  ring(player.group, 0.7, 0.025, "#fb923c", 0, 0.03, 0);
   const playerLabel = document.createElement("span");
   playerLabel.className = "campus-player-label";
   playerLabel.textContent = "YOU";
@@ -357,7 +502,7 @@ function createCampus(T, root) {
   $("[data-world-labels]").append(playerLabel);
   const npcObjects = [];
   for (const [index, npc] of crew.entries()) {
-    const model = robot(npc.color, 1, index);
+    const model = robot(npc.color, 1.18, index);
     model.group.position.set(npc.x, 0.2, npc.z);
     model.group.rotation.y = Math.atan2(-npc.x, 8 - npc.z);
     const label = document.createElement("button");
@@ -368,43 +513,60 @@ function createCampus(T, root) {
     label.setAttribute("aria-label", `Walk to ${npc.name} at ${npc.destination}`);
     label.addEventListener("click", () => visit(npc));
     $("[data-world-labels]").append(label);
-    npcObjects.push({ ...npc, model, label });
-    ring(island, 0.85, 0.035, npc.color, npc.x, 0.18, npc.z);
+    label.addEventListener("pointerenter", () => setHovered(npc.id));
+    label.addEventListener("pointerleave", () => setHovered(null));
+    label.addEventListener("focus", () => {
+      focusedNpcId = npc.id;
+      setHovered(npc.id);
+    });
+    label.addEventListener("blur", () => {
+      focusedNpcId = null;
+      setHovered(null);
+    });
+    label.dataset.robot = npc.id;
+    const side = Math.sign(npc.x);
+    const back = npc.z < 0;
+    const patrol = back
+      ? [
+          [npc.x, npc.z],
+          [side * 4, -4],
+          [side * 3.5, -2],
+          [side * 5, 0],
+        ]
+      : [
+          [npc.x, npc.z],
+          [side * 4, 5],
+          [side * 3.5, 3],
+          [side * 5, 2],
+        ];
+    npcObjects.push({
+      ...npc,
+      model,
+      label,
+      labelHeight: [4.2, 3.15, 3.6, 3.55][index],
+      facing: model.group.rotation.y,
+      patrol,
+      waypoint: 1,
+      dwell: index * 1.4,
+      gait: 0,
+      stride: 0,
+    });
+    ring(model.group, 0.72, 0.025, npc.color, 0, 0.025, 0);
   }
   const crystals = signalPositions.map(([x, z], index) => {
     const group = new T.Group();
     group.position.set(x, 0.95, z);
     island.add(group);
-    mesh(group, "crystal", "#a5f3fc", [0, 0, 0], [0.22, 0.36, 0.22], true);
-    ring(group, 0.35, 0.015, "#75a5bd", 0, -0.35, 0);
+    mesh(group, "crystal", "#ef9d39", [0, 0, 0], [0.2, 0.3, 0.2], true);
+    ring(group, 0.35, 0.015, "#997841", 0, -0.35, 0);
     return { group, index, x, z };
   });
-  // Deterministic stars and tiny orbiting satellites in the surrounding sky.
-  let seed = 71;
-  const random = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-  const stars = new Float32Array(450 * 3);
-  for (let i = 0; i < stars.length; i += 3) {
-    stars[i] = (random() - 0.5) * 140;
-    stars[i + 1] = (random() - 0.35) * 70;
-    stars[i + 2] = (random() - 0.5) * 140;
-  }
-  const starGeometry = new T.BufferGeometry();
-  starGeometry.setAttribute("position", new T.BufferAttribute(stars, 3));
-  scene.add(
-    new T.Points(starGeometry, new T.PointsMaterial({ color: "#a9c9e6", size: 0.08, transparent: true, opacity: 0.65, sizeAttenuation: true }))
-  );
-  for (const [x, y, z, s] of [
-    [-23, -4, -18, 2],
-    [23, -6, -14, 1.5],
-    [-20, -9, 15, 1.2],
-  ]) {
-    mesh(scene, "hex", "#223952", [x, y, z], [s, 0.45, s]);
-    ring(scene, s, 0.025, "#426f98", x, y + 0.2, z);
-  }
+  // Warm studio ground and a quiet horizon keep the miniature tied to the site's palette.
+  const studioFloor = mesh(scene, new T.PlaneGeometry(240, 240), "#1c1917", [0, -2.8, 0], [1, 1, 1]);
+  studioFloor.rotation.x = -Math.PI / 2;
+  studioFloor.receiveShadow = true;
 
+  const effects = createCampusEffects(T, scene, island);
   const keys = new Set();
   const joystick = { x: 0, y: 0 };
   let playing = false,
@@ -423,8 +585,73 @@ function createCampus(T, root) {
     time = 0,
     last = performance.now(),
     moving = false;
+  let renderYaw = yaw,
+    renderPitch = pitch,
+    renderZoom = zoom,
+    walkBlend = 0;
+  let hoveredNpcId = null,
+    focusedNpcId = null,
+    pointerInside = false,
+    hoverClock = 0;
+  let tour = null,
+    conversationNpc = null,
+    celebration = 0,
+    cameraCut = false;
+  const tourShots = [
+    {
+      id: "research",
+      title: "NOVA looks ahead.",
+      text: "Generative AI, forecasting, and a telescope trained on what comes next.",
+      x: -6.4,
+      z: -3.3,
+      yaw: -0.48,
+    },
+    {
+      id: "projects",
+      title: "BOLT makes it work.",
+      text: "From an idea to something useful. This is where Jane’s projects take shape.",
+      x: 6.4,
+      z: -3.3,
+      yaw: 0.48,
+    },
+    {
+      id: "publications",
+      title: "ATLAS connects the ideas.",
+      text: "Papers, experiments, and the questions behind them. There is always more to discover.",
+      x: -6.3,
+      z: 4.4,
+      yaw: -0.48,
+    },
+    {
+      id: "about",
+      title: "PIXEL keeps things growing.",
+      text: "Meet the person behind the research: Jane, AI researcher and Computer Science Ph.D. graduate.",
+      x: 6.3,
+      z: 4.4,
+      yaw: 0.48,
+    },
+    {
+      id: null,
+      title: "Now it’s your campus.",
+      text: "Meet all four robots and gather eight signals. Watch the campus come online as you explore.",
+      x: 0,
+      z: 1,
+      yaw: 0.12,
+    },
+  ];
+  const mouseLook = new T.Vector2();
+  const screenPointer = new T.Vector2();
+  function setHovered(id) {
+    hoveredNpcId = id;
+    npcObjects.forEach((n) => n.label.classList.toggle("is-hovered", n.id === id));
+    canvas.style.cursor = id ? "pointer" : "grab";
+  }
+  function dampAngle(current, goal, dt, speed = 9) {
+    const delta = Math.atan2(Math.sin(goal - current), Math.cos(goal - current));
+    return current + delta * (1 - Math.exp(-dt * speed));
+  }
   let toastUntil = 0;
-  const lookAt = new T.Vector3(0, 0, 0);
+  const lookAt = new T.Vector3(0, 0.5, 2);
   let route = [];
   const raycaster = new T.Raycaster(),
     pointer = new T.Vector2(),
@@ -448,6 +675,12 @@ function createCampus(T, root) {
     crystals.forEach((c) => {
       c.group.visible = !progress.signals.includes(c.index);
     });
+    const connected = progress.met.length + progress.signals.length;
+    $("[data-world-energy]").value = connected;
+    $("[data-world-energy]").textContent = `${connected} of 12 connections`;
+    $("[data-world-mission-detail]").textContent =
+      connected === 12 ? "Campus online · welcome to the crew" : `${12 - connected} discoveries to bring it online`;
+    root.classList.toggle("is-connected", connected === 12);
     save();
   }
   function toast(message, duration = 3500) {
@@ -456,11 +689,15 @@ function createCampus(T, root) {
     toastUntil = performance.now() + duration;
   }
   function checkComplete() {
-    if (progress.met.length === crew.length && progress.signals.length === crystals.length)
+    if (progress.met.length === crew.length && progress.signals.length === crystals.length) {
+      celebration = 7;
+      effects.burst(new T.Vector3(0, 3, 0), "#ffc875");
       toast("Campus connected. All four robots met, all eight signals found. Welcome to the crew!", 8000);
+    }
   }
   function start() {
     playing = true;
+    zoom = viewport.clientWidth < 650 ? 0.94 : 0.82;
     root.classList.add("is-playing");
     $("[data-world-arrival]").hidden = true;
     $("[data-world-touch]").hidden = false;
@@ -470,19 +707,117 @@ function createCampus(T, root) {
     canvas.focus({ preventScroll: true });
   }
   $("[data-world-enter]").addEventListener("click", () => {
+    stopTour(false);
     start();
-    toast("You’re the little blue robot on the landing pad. Meet the crew!");
+    toast("You’re the robot in the orange scarf. Meet the crew to connect the campus.");
   });
+  function showTourShot() {
+    const shot = tourShots[tour.index];
+    tour.elapsed = 0;
+    cameraCut = paused || reducedMotion.matches;
+    $("[data-world-tour-step]").textContent = `${String(tour.index + 1).padStart(2, "0")} / 05`;
+    $("[data-world-tour-title]").textContent = shot.title;
+    $("[data-world-tour-text]").textContent = shot.text;
+    $("[data-world-tour-next]").textContent = tour.index === 4 ? "Explore freely →" : "Next stop →";
+    root.dataset.tourStation = shot.id || "overview";
+    if (shot.id) effects.activateStation(shot.id);
+  }
+  function startTour() {
+    if (contextLost) return;
+    if (dialog.open) dialog.close();
+    conversationNpc = null;
+    const wasPlaying = playing;
+    if (!playing) start();
+    if (paused && !reducedMotion.matches) {
+      paused = false;
+      updatePause();
+    }
+    clearInput();
+    route = [];
+    target = pendingNpc = nearby = null;
+    effects.clearDestination();
+    tour = { index: 0, elapsed: 0, wasPlaying, yaw, pitch, zoom };
+    root.classList.add("is-touring");
+    $("[data-world-tour-card]").hidden = false;
+    $("[data-world-tour-toggle]").setAttribute("aria-pressed", "true");
+    $("[data-world-tour-toggle]").setAttribute("aria-label", "Stop guided tour");
+    showTourShot();
+    $("[data-world-tour-next]").focus({ preventScroll: true });
+  }
+  function stopTour(restoreCamera = true) {
+    if (!tour) return;
+    if (restoreCamera) {
+      yaw = tour.yaw;
+      pitch = tour.pitch;
+      zoom = tour.zoom;
+    }
+    tour = null;
+    cameraCut = paused || reducedMotion.matches;
+    root.classList.remove("is-touring");
+    delete root.dataset.tourStation;
+    $("[data-world-tour-card]").hidden = true;
+    $("[data-world-tour-toggle]").setAttribute("aria-pressed", "false");
+    $("[data-world-tour-toggle]").setAttribute("aria-label", "Take the guided tour");
+    canvas.focus({ preventScroll: true });
+  }
+  function nextTourShot() {
+    if (!tour) return;
+    if (tour.index === tourShots.length - 1) {
+      stopTour();
+      return;
+    }
+    tour.index++;
+    showTourShot();
+  }
+  $("[data-world-tour]").addEventListener("click", startTour);
+  $("[data-world-tour-toggle]").addEventListener("click", () => (tour ? stopTour() : startTour()));
+  $("[data-world-tour-next]").addEventListener("click", nextTourShot);
+  $("[data-world-tour-stop]").addEventListener("click", () => stopTour());
+  root.addEventListener("keydown", (event) => {
+    if (!tour) return;
+    if (event.code === "Escape") {
+      event.preventDefault();
+      stopTour();
+    } else if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.code)) {
+      event.preventDefault();
+      stopTour();
+      keys.add(event.code);
+    }
+  });
+  function positionConversation() {
+    const rect = viewport.getBoundingClientRect();
+    const narrow = rect.width < 650;
+    const height = Math.min(rect.height * (narrow ? 0.48 : 0.84), innerHeight - 32);
+    dialog.style.right = `${Math.max(16, innerWidth - rect.right + 20)}px`;
+    dialog.style.bottom = `${Math.min(Math.max(16, innerHeight - rect.bottom + 20), innerHeight - height - 16)}px`;
+    dialog.style.maxWidth = `${Math.min(rect.width, innerWidth) - 40}px`;
+    dialog.style.maxHeight = `${height}px`;
+    dialog.style.setProperty("--conversation-height", `${height}px`);
+  }
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (dialog.open) positionConversation();
+    },
+    { passive: true }
+  );
   function openConversation(npc) {
+    stopTour();
+    npc = npcObjects.find((n) => n.id === npc.id);
+    conversationNpc = npc;
+    root.classList.add("is-conversing");
     keys.clear();
     joystick.x = joystick.y = 0;
     route = [];
     target = null;
     pendingNpc = null;
+    effects.clearDestination();
+    effects.activateStation(npc.id);
     const fresh = !progress.met.includes(npc.id);
     if (fresh) {
       progress.met.push(npc.id);
       updateProgress();
+      if (!reducedMotion.matches) effects.burst(new T.Vector3(npc.x, 1.2, npc.z), npc.color);
     }
     $("[data-world-role]").textContent = npc.role;
     $("[data-world-name]").textContent = npc.name;
@@ -490,18 +825,33 @@ function createCampus(T, root) {
     $("[data-world-dialog-link]").textContent = npc.action;
     $("[data-world-dialog-link]").href = npc.href.startsWith("#") ? npc.href : base + npc.href;
     dialog.style.setProperty("--robot-color", npc.color);
+    positionConversation();
+    const scrollPosition = { left: scrollX, top: scrollY, behavior: "instant" };
     dialog.showModal();
+    $(".campus-dialog-content").scrollTop = 0;
+    $("[data-world-close]").focus({ preventScroll: true });
+    window.scrollTo(scrollPosition);
   }
   const closeConversation = () => {
     dialog.close();
     canvas.focus({ preventScroll: true });
-    checkComplete();
   };
   $("[data-world-close]").addEventListener("click", closeConversation);
   $("[data-world-continue]").addEventListener("click", closeConversation);
-  $("[data-world-dialog-link]").addEventListener("click", () => dialog.close());
+  $("[data-world-dialog-link]").addEventListener("click", async (event) => {
+    dialog.close();
+    if (event.currentTarget.getAttribute("href") === "#portfolio" && document.fullscreenElement === viewport) {
+      event.preventDefault();
+      await document.exitFullscreen();
+      location.hash = "portfolio";
+      document.getElementById("portfolio").focus({ preventScroll: true });
+    }
+  });
   dialog.addEventListener("close", () => {
     keys.clear();
+    conversationNpc = null;
+    root.classList.remove("is-conversing");
+    checkComplete();
   });
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) {
@@ -544,6 +894,7 @@ function createCampus(T, root) {
       }
     }
     if (!found) {
+      effects.clearDestination();
       toast("Try a spot on one of the open paths.");
       return false;
     }
@@ -554,9 +905,12 @@ function createCampus(T, root) {
     }
     if (walkable(x, z)) route.push({ x, z });
     target = route.shift() || null;
+    effects.setDestination(new T.Vector3(x, 0.24, z));
     return true;
   }
   function visit(npc) {
+    stopTour();
+    npc = npcObjects.find((n) => n.id === npc.id);
     if (!playing) start();
     if (paused) {
       paused = false;
@@ -583,13 +937,20 @@ function createCampus(T, root) {
     if (nearby) openConversation(nearby);
   });
   function jump() {
+    if (tour) stopTour();
     if (playing && !paused && !dialog.open && jumpHeight === 0) jumpVelocity = 5;
   }
   $("[data-world-jump]").addEventListener("click", jump);
   canvas.addEventListener("keydown", (event) => {
     if (!playing || dialog.open) return;
+    if (event.code === "Escape" && tour) {
+      event.preventDefault();
+      stopTour();
+      return;
+    }
     if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyE"].includes(event.code)) {
       event.preventDefault();
+      if (tour) stopTour();
       keys.add(event.code);
       if (event.code === "Space" && !event.repeat) jump();
       if (event.code === "KeyE" && !event.repeat && nearby) openConversation(nearby);
@@ -607,19 +968,43 @@ function createCampus(T, root) {
     if (document.hidden) clearInput();
     last = performance.now();
   });
+  const fullscreenButton = $("[data-world-fullscreen]");
+  fullscreenButton.hidden = typeof viewport.requestFullscreen !== "function";
+  fullscreenButton.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement === viewport) await document.exitFullscreen();
+      else await viewport.requestFullscreen();
+    } catch {
+      toast("Fullscreen is unavailable in this browser. You can still explore here.");
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const expanded = document.fullscreenElement === viewport;
+    fullscreenButton.setAttribute("aria-label", expanded ? "Exit fullscreen" : "Enter fullscreen");
+    fullscreenButton.setAttribute("aria-pressed", String(expanded));
+    fullscreenButton.title = expanded ? "Exit fullscreen" : "Expand world";
+    canvas.focus({ preventScroll: true });
+  });
+  // Orbit controls with a little inertia; no scroll hijacking on the page.
   let drag = null;
   canvas.addEventListener("pointerdown", (event) => {
     if (!playing || dialog.open || event.button !== 0) return;
+    stopTour();
     canvas.focus({ preventScroll: true });
     canvas.setPointerCapture(event.pointerId);
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY, moved: false };
   });
   canvas.addEventListener("pointermove", (event) => {
+    const rect = canvas.getBoundingClientRect();
+    screenPointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, (-(event.clientY - rect.top) / rect.height) * 2 + 1);
+    pointerInside = event.pointerType !== "touch";
+    mouseLook.set(screenPointer.x, screenPointer.y);
     if (!drag || drag.id !== event.pointerId) return;
     if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) > 6) drag.moved = true;
     if (drag.moved) {
       yaw -= (event.clientX - drag.x) * 0.006;
       pitch = T.MathUtils.clamp(pitch + (event.clientY - drag.y) * 0.003, 0.4, 1.1);
+      cameraCut = paused;
     }
     drag.x = event.clientX;
     drag.y = event.clientY;
@@ -646,6 +1031,11 @@ function createCampus(T, root) {
     }
     drag = null;
   });
+  canvas.addEventListener("pointerleave", () => {
+    pointerInside = false;
+    mouseLook.set(0, 0);
+    setHovered(null);
+  });
   canvas.addEventListener("pointercancel", () => {
     drag = null;
   });
@@ -663,6 +1053,7 @@ function createCampus(T, root) {
   }
   joystickEl.addEventListener("pointerdown", (event) => {
     event.preventDefault();
+    stopTour();
     joystickPointer = event.pointerId;
     joystickEl.setPointerCapture(event.pointerId);
     moveStick(event);
@@ -680,22 +1071,32 @@ function createCampus(T, root) {
   joystickEl.addEventListener("lostpointercapture", releaseStick);
   root.querySelectorAll("[data-world-zoom]").forEach((button) =>
     button.addEventListener("click", () => {
+      stopTour();
       zoom = T.MathUtils.clamp(zoom * (button.dataset.worldZoom === "in" ? 0.85 : 1.18), 0.48, 1.4);
+      cameraCut = paused;
     })
   );
   function home() {
+    stopTour(false);
     player.group.position.set(0, 0.2, 8);
     jumpHeight = jumpVelocity = 0;
     route = [];
     target = pendingNpc = null;
     nearby = null;
+    effects.clearDestination();
     zoom = 1;
     yaw = 0.12;
     pitch = 0.69;
+    cameraCut = paused;
     clearInput();
   }
   $("[data-world-home]").addEventListener("click", home);
   function updatePause() {
+    if (paused) {
+      yaw = renderYaw;
+      pitch = renderPitch;
+      zoom = renderZoom;
+    }
     const button = $("[data-world-pause]");
     button.setAttribute("aria-pressed", String(paused));
     button.setAttribute("aria-label", paused ? "Resume world animation" : "Pause world animation");
@@ -727,15 +1128,18 @@ function createCampus(T, root) {
   canvas.addEventListener("webglcontextlost", (event) => {
     event.preventDefault();
     contextLost = true;
+    stopTour(false);
     clearInput();
     $("[data-world-arrival]").hidden = false;
     $("[data-world-enter]").hidden = true;
+    $("[data-world-tour]").hidden = true;
     $("[data-world-loading]").textContent = "The 3D view was interrupted. Reload to return, or use the destination links below.";
   });
   canvas.addEventListener("webglcontextrestored", () => {
     contextLost = false;
     $("[data-world-arrival]").hidden = playing;
     $("[data-world-enter]").hidden = false;
+    $("[data-world-tour]").hidden = false;
     last = performance.now();
   });
   const observer = new IntersectionObserver((entries) => {
@@ -750,7 +1154,8 @@ function createCampus(T, root) {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    distance = Math.max(38, 32 / camera.aspect);
+    distance = Math.max(35, 32 / camera.aspect);
+    if (dialog.open) positionConversation();
   }
   new ResizeObserver(resize).observe(viewport);
   resize();
@@ -760,10 +1165,15 @@ function createCampus(T, root) {
     const dt = Math.min((now - last) / 1000, 0.045);
     last = now;
     if (!inView || document.hidden || contextLost) return;
-    const animate = !paused && !dialog.open;
+    const animate = !paused;
+    const decorate = animate && !reducedMotion.matches;
     if (animate) time += dt;
+    if (tour && decorate) {
+      tour.elapsed += dt;
+      if (tour.elapsed > 9 && tour.index < tourShots.length - 1) nextTourShot();
+    }
     moving = false;
-    if (playing && animate) {
+    if (playing && animate && !dialog.open && !tour) {
       let horizontal = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) - (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0) + joystick.x;
       let vertical = (keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0) - (keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0) + joystick.y;
       let dx = 0,
@@ -771,6 +1181,7 @@ function createCampus(T, root) {
       if (Math.hypot(horizontal, vertical) > 0.1) {
         route = [];
         target = pendingNpc = null;
+        effects.clearDestination();
         dx = Math.cos(yaw) * horizontal + Math.sin(yaw) * vertical;
         dz = -Math.sin(yaw) * horizontal + Math.cos(yaw) * vertical;
       } else if (target) {
@@ -778,12 +1189,13 @@ function createCampus(T, root) {
         dz = target.z - player.group.position.z;
         if (Math.hypot(dx, dz) < 0.18) {
           target = route.shift() || null;
+          if (!target) effects.clearDestination();
           dx = dz = 0;
         }
       }
       const length = Math.hypot(dx, dz);
       if (length > 0.01) {
-        const speed = Math.min(length, 1) * 4.7 * dt;
+        const speed = target ? Math.min(length, 4.7 * dt) : Math.min(length, 1) * 4.7 * dt;
         dx = (dx / length) * speed;
         dz = (dz / length) * speed;
         const p = player.group.position,
@@ -792,7 +1204,8 @@ function createCampus(T, root) {
         if (walkable(p.x + dx, p.z)) p.x += dx;
         if (walkable(p.x, p.z + dz)) p.z += dz;
         moving = Math.hypot(p.x - oldX, p.z - oldZ) > 0.001;
-        if (moving) player.group.rotation.y = Math.atan2(dx, dz);
+        if (moving)
+          player.group.rotation.y = reducedMotion.matches ? Math.atan2(dx, dz) : dampAngle(player.group.rotation.y, Math.atan2(dx, dz), dt, 14);
       }
       if (jumpVelocity !== 0 || jumpHeight > 0) {
         jumpVelocity -= 12 * dt;
@@ -806,57 +1219,185 @@ function createCampus(T, root) {
           Math.hypot(player.group.position.x - crystal.x, player.group.position.z - crystal.z) < 0.75
         ) {
           progress.signals.push(crystal.index);
+          if (!reducedMotion.matches) effects.burst(crystal.group.position.clone());
           updateProgress();
           toast(`Signal collected · ${progress.signals.length} of 8`);
           checkComplete();
         }
       }
-      nearby = crew.find((n) => Math.hypot(n.x - player.group.position.x, n.z - player.group.position.z) < 2.4) || null;
+      nearby = npcObjects.find((n) => Math.hypot(n.x - player.group.position.x, n.z - player.group.position.z) < 2.4) || null;
       if (pendingNpc && nearby?.id === pendingNpc.id) openConversation(pendingNpc);
     }
-    $("[data-world-interact]").hidden = !playing || !nearby || dialog.open || paused;
+    $("[data-world-interact]").hidden = !playing || !nearby || dialog.open || paused || !!tour;
     if (nearby) $("[data-world-interact] span").textContent = nearby.name;
     if (animate) {
+      walkBlend = T.MathUtils.lerp(walkBlend, moving ? 1 : 0, 1 - Math.exp(-dt * 12));
       player.arms.forEach((limb, i) => {
-        limb.rotation.x = moving ? Math.sin(time * 12 + i * Math.PI) * 0.65 : 0;
+        limb.rotation.x = Math.sin(time * 12 + i * Math.PI) * 0.65 * walkBlend;
       });
       player.legs.forEach((limb, i) => {
-        limb.rotation.x = moving ? Math.sin(time * 12 - i * Math.PI) * 0.65 : 0;
+        limb.rotation.x = Math.sin(time * 12 - i * Math.PI) * 0.65 * walkBlend;
       });
-      player.body.position.y = moving ? Math.abs(Math.sin(time * 12)) * 0.07 : Math.sin(time * 2) * 0.025;
+      player.body.position.y = Math.abs(Math.sin(time * 12)) * 0.07 * walkBlend + (decorate ? Math.sin(time * 2) * 0.025 * (1 - walkBlend) : 0);
+      player.body.rotation.x = walkBlend * 0.09;
       for (const [i, npc] of npcObjects.entries()) {
-        npc.model.body.position.y = Math.sin(time * 1.7 + i) * 0.045;
-        npc.model.head.rotation.y = Math.sin(time * 0.6 + i) * 0.2;
-        npc.model.arms[1].rotation.z = Math.sin(time * 1.3 + i) * 0.15 - 0.1;
+        const onTour = tour && tourShots[tour.index].id === npc.id;
+        const speaking = conversationNpc?.id === npc.id;
+        const playerClose = playing && !tour && Math.hypot(npc.x - player.group.position.x, npc.z - player.group.position.z) < 3.3;
+        const attention = playerClose || hoveredNpcId === npc.id || pendingNpc?.id === npc.id || speaking || onTour;
+        let walking = false;
+        let facing = npc.facing;
+        if (decorate && !attention) {
+          if (npc.dwell > 0) npc.dwell -= dt;
+          else {
+            const [px, pz] = npc.patrol[npc.waypoint];
+            const dx = px - npc.x,
+              dz = pz - npc.z,
+              length = Math.hypot(dx, dz);
+            if (length < 0.08) {
+              npc.waypoint = (npc.waypoint + 1) % npc.patrol.length;
+              npc.dwell = 2.4 + i * 0.5;
+            } else {
+              const step = Math.min(length, dt * (npc.id === "projects" ? 1.05 : 0.8));
+              const x = npc.x + (dx / length) * step,
+                z = npc.z + (dz / length) * step;
+              if (walkable(x, z)) {
+                npc.x = x;
+                npc.z = z;
+                npc.model.group.position.set(x, 0.2, z);
+                npc.facing = facing = Math.atan2(dx, dz);
+                walking = true;
+                npc.gait += step * 8;
+              } else npc.waypoint = (npc.waypoint + 1) % npc.patrol.length;
+            }
+          }
+        }
+        if (attention) {
+          facing =
+            speaking || onTour || !playing
+              ? Math.atan2(camera.position.x - npc.x, camera.position.z - npc.z)
+              : Math.atan2(player.group.position.x - npc.x, player.group.position.z - npc.z);
+        }
+        npc.label.dataset.activity = attention ? "greeting" : walking ? "walking" : "working";
+        npc.stride = T.MathUtils.lerp(npc.stride, walking ? 1 : 0, 1 - Math.exp(-dt * 10));
+        npc.model.group.rotation.y = dampAngle(npc.model.group.rotation.y, facing, dt, 3);
+        npc.label.classList.toggle("is-nearby", nearby?.id === npc.id);
+        if (decorate) {
+          npc.model.body.position.y = Math.sin(time * 1.7 + i) * 0.035 + Math.abs(Math.sin(npc.gait)) * 0.08 * npc.stride;
+          npc.model.body.rotation.z = Math.sin(npc.gait) * 0.035 * npc.stride;
+          npc.model.legs.forEach((leg, side) => (leg.rotation.x = Math.sin(npc.gait + side * Math.PI) * 0.6 * npc.stride));
+          npc.model.head.rotation.y = attention ? 0 : Math.sin(time * 0.6 + i) * 0.24;
+          npc.model.head.rotation.x = npc.id === "publications" && !attention ? 0.2 + Math.sin(time) * 0.08 : Math.sin(time * 0.8 + i) * 0.06;
+          // Wave when noticed, otherwise work on each character's own task.
+          const wave = attention ? 2.25 + Math.sin(time * 7) * 0.35 : Math.sin(time * 1.3 + i) * 0.15 - 0.1;
+          npc.model.arms[1].rotation.z = T.MathUtils.lerp(npc.model.arms[1].rotation.z, wave, 1 - Math.exp(-dt * 8));
+          npc.model.arms[1].rotation.x = T.MathUtils.lerp(
+            npc.model.arms[1].rotation.x,
+            walking ? Math.sin(npc.gait + Math.PI) * 0.65 : !attention && npc.id === "projects" ? -0.65 + Math.sin(time * 3) * 0.45 : 0,
+            1 - Math.exp(-dt * 8)
+          );
+          npc.model.arms[0].rotation.z = npc.id === "about" ? -0.35 + Math.sin(time * 1.2) * 0.25 : 0;
+          npc.model.arms[0].rotation.x = npc.id === "publications" ? -0.55 : Math.sin(npc.gait) * 0.65 * npc.stride;
+          const blinkPhase = (time + i * 0.8) % 4.7;
+          const blink = blinkPhase < 0.18 ? Math.max(0.12, Math.abs(blinkPhase - 0.09) / 0.09) : 1;
+          npc.model.eyes.forEach((eye) => {
+            eye.mesh.scale.y = eye.height * blink;
+          });
+        }
       }
-      for (const r of rotators) r.object.rotation[r.axis] += dt * r.speed;
-      crystals.forEach((c) => {
-        c.group.rotation.y = time * 0.9;
-        c.group.position.y = 0.95 + Math.sin(time * 2 + c.index) * 0.12;
-      });
-      core.scale.setScalar(0.75 + Math.sin(time) * 0.025);
+      if (decorate) {
+        for (const r of rotators) r.object.rotation[r.axis] += dt * r.speed;
+        crystals.forEach((c) => {
+          c.group.rotation.y = time * 0.9;
+          c.group.position.y = 0.95 + Math.sin(time * 2 + c.index) * 0.12;
+        });
+        core.rotation.z = Math.sin(time * 0.7) * 0.08;
+        telescopePivot.rotation.y = Math.sin(time * 0.36) * 0.65;
+        telescopePivot.rotation.z = -0.7 + Math.sin(time * 0.6) * 0.18;
+        celebration = Math.max(0, celebration - dt);
+        const coreScale = 1 + (progress.met.length + progress.signals.length) * 0.012 + (celebration > 0 ? Math.sin(time * 5) * 0.1 : 0);
+        core.scale.set(0.42 * coreScale, 0.58 * coreScale, 0.42 * coreScale);
+      }
     }
-    const follow = playing ? 0.3 : 0;
-    lookAt.lerp(new T.Vector3(player.group.position.x * follow, 0.5, player.group.position.z * follow), 1 - Math.exp(-dt * 3));
-    const d = distance * zoom;
+    effects.update(dt, time, {
+      animate,
+      reducedMotion: reducedMotion.matches,
+      activeStation: conversationNpc?.id || (tour && tourShots[tour.index].id) || hoveredNpcId || nearby?.id || null,
+      connectedStations: progress.met,
+      energy: (progress.met.length + progress.signals.length) / 12,
+    });
+    const follow = playing ? 0.52 : 0;
+    const desiredLook = new T.Vector3(player.group.position.x * follow, 0.7, playing ? player.group.position.z * follow : 1);
+    const shot = tour && tourShots[tour.index];
+    const closeup = !!conversationNpc || !!shot?.id;
+    const mobile = viewport.clientWidth < 650;
+    const drift = decorate && !playing ? Math.sin(time * 0.15) * 0.2 : 0;
+    const parallax = decorate && !drag ? mouseLook.x * (playing ? 0.025 : 0.055) : 0;
+    let yawGoal = yaw + drift + parallax;
+    let pitchGoal = pitch + (decorate && !drag ? mouseLook.y * 0.025 : 0);
+    let zoomGoal = zoom;
+    if (shot) {
+      desiredLook.set(shot.x, mobile ? 0.4 : 1.2, shot.z);
+      yawGoal = shot.yaw + (decorate ? Math.sin(tour.elapsed * 0.18) * 0.18 : 0);
+      pitchGoal = shot.id ? 0.48 : 0.65;
+      zoomGoal = shot.id ? (mobile ? 24 : 21) / distance : 0.94;
+    } else if (conversationNpc) {
+      desiredLook.set(conversationNpc.x + (mobile ? 0 : 1.6), mobile ? 0.1 : 1, conversationNpc.z);
+      yawGoal = conversationNpc.x < 0 ? -0.3 : 0.3;
+      pitchGoal = 0.46;
+      zoomGoal = (mobile ? 24 : 18) / distance;
+    }
+    if (!paused || (reducedMotion.matches && tour) || cameraCut) {
+      if (reducedMotion.matches || cameraCut) {
+        lookAt.copy(desiredLook);
+        renderYaw = yawGoal;
+        renderPitch = pitchGoal;
+        renderZoom = zoomGoal;
+      } else {
+        const ease = closeup || tour ? 2.3 : 4;
+        lookAt.lerp(desiredLook, 1 - Math.exp(-dt * ease));
+        renderYaw = dampAngle(renderYaw, yawGoal, dt, ease);
+        renderPitch = T.MathUtils.lerp(renderPitch, pitchGoal, 1 - Math.exp(-dt * ease));
+        renderZoom = T.MathUtils.lerp(renderZoom, zoomGoal, 1 - Math.exp(-dt * ease));
+      }
+      cameraCut = false;
+      const field = 43 + (decorate && moving ? 1.8 : 0);
+      if (Math.abs(field - camera.fov) > 0.005) {
+        camera.fov = T.MathUtils.lerp(camera.fov, field, 1 - Math.exp(-dt * 4));
+        camera.updateProjectionMatrix();
+      }
+    }
+    const d = distance * renderZoom;
     camera.position.set(
-      lookAt.x + Math.sin(yaw) * Math.cos(pitch) * d,
-      lookAt.y + Math.sin(pitch) * d,
-      lookAt.z + Math.cos(yaw) * Math.cos(pitch) * d
+      lookAt.x + Math.sin(renderYaw) * Math.cos(renderPitch) * d,
+      lookAt.y + Math.sin(renderPitch) * d,
+      lookAt.z + Math.cos(renderYaw) * Math.cos(renderPitch) * d
     );
     camera.lookAt(lookAt);
+    hoverClock += dt;
+    if (pointerInside && !drag && !focusedNpcId && hoverClock > 0.08 && !dialog.open && !tour) {
+      hoverClock = 0;
+      raycaster.setFromCamera(screenPointer, camera);
+      const hits = raycaster.intersectObjects(
+        npcObjects.map((n) => n.model.group),
+        true
+      );
+      let object = hits[0]?.object;
+      while (object && object.parent && !npcObjects.some((n) => n.model.group === object)) object = object.parent;
+      setHovered(npcObjects.find((n) => n.model.group === object)?.id || null);
+    }
     renderer.render(scene, camera);
     const width = viewport.clientWidth,
       height = viewport.clientHeight;
     projected
       .copy(player.group.position)
-      .add(new T.Vector3(0, 2.7, 0))
+      .add(new T.Vector3(0, 3.1, 0))
       .project(camera);
     playerLabel.style.left = `${(projected.x * 0.5 + 0.5) * width}px`;
     playerLabel.style.top = `${(-projected.y * 0.5 + 0.5) * height}px`;
     playerLabel.hidden = projected.z > 1 || Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1;
     for (const npc of npcObjects) {
-      projected.set(npc.x, 3.6, npc.z).project(camera);
+      projected.set(npc.x, npc.labelHeight, npc.z).project(camera);
       npc.label.style.left = `${(projected.x * 0.5 + 0.5) * width}px`;
       npc.label.style.top = `${(-projected.y * 0.5 + 0.5) * height}px`;
       npc.label.hidden = projected.z > 1 || Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1;
@@ -869,7 +1410,7 @@ function createCampus(T, root) {
   $("[data-world-labels]").hidden = false;
   $("[data-world-enter]").disabled = false;
   $("[data-world-enter]").textContent = "Enter the campus →";
-  $("[data-world-loading]").textContent = "No download. Just curiosity.";
+  $("[data-world-loading]").textContent = "Four places to explore. Take your time.";
   if (reducedMotion.matches) $("[data-world-loading]").textContent = "Reduced motion is on. Resume animation to move around.";
   requestAnimationFrame(frame);
 }

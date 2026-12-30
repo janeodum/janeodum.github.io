@@ -1,78 +1,86 @@
 .campus {
-  --campus-cyan: #a5f3fc;
-  --campus-ink: #080f20;
-  color: #eef5ff;
+  --campus-orange: #fb923c;
+  --campus-ink: #1c1917;
+  --campus-paper: #f4eee5;
+  color: var(--campus-paper);
   font-family: "Inter", system-ui, sans-serif;
-  background: #080f20;
-  border: 1px solid #354660;
+  background: var(--campus-ink);
+  border: 1px solid #44403c;
   border-radius: 28px;
   overflow: hidden;
   margin-bottom: 2rem;
+  margin-top: 2rem;
   scroll-margin-top: 1rem;
-  box-shadow: 0 24px 80px #02061780;
+  box-shadow: 0 20px 60px #0c0a0933;
 }
 .campus [hidden] {
   display: none !important;
 }
 .campus-header {
-  padding: 2rem 2.25rem 1.6rem;
+  padding: 2.1rem 2.5rem 1.8rem;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 1.5rem;
-  background: linear-gradient(120deg, #101c30, #0b1323);
+  gap: 2rem;
 }
 .campus .campus-eyebrow {
   font-size: 0.65rem;
-  letter-spacing: 0.19em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #a5f3fc;
-  font-weight: 600;
-  margin: 0 0 0.7rem;
+  color: #d6c9b9;
+  font-weight: 500;
+  margin: 0 0 0.9rem;
 }
 .campus-eyebrow > span,
 .campus-live-dot {
   display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 100%;
-  background: #67e8f9;
-  box-shadow: 0 0 10px #67e8f970;
-  margin-right: 0.45rem;
+  width: 5px;
+  height: 5px;
+  background: #fb923c;
+  margin: 0 0.5rem 0.1rem 0;
+  transform: rotate(45deg);
 }
 .campus h2 {
-  font-size: clamp(2rem, 3.7vw, 3.2rem);
+  font-size: clamp(2.4rem, 4.8vw, 4.4rem);
   font-weight: 500;
-  letter-spacing: -0.055em;
-  line-height: 1.08;
-  margin: 0 0 0.65rem;
-}
-.campus h2 > span {
-  color: #67e8f9;
-}
-.campus-header p:not(.campus-eyebrow) {
-  color: #a8b9cf;
-  font-size: 0.85rem;
-  line-height: 1.6;
+  letter-spacing: -0.065em;
+  line-height: 1.02;
   margin: 0;
 }
+.campus h2 > span {
+  color: #fb923c;
+}
+.campus-header-side {
+  max-width: 310px;
+  padding-bottom: 0.15rem;
+}
+.campus-header p:not(.campus-eyebrow) {
+  color: #bcb3a8;
+  font-size: 0.83rem;
+  line-height: 1.7;
+  margin: 0 0 0.65rem;
+}
 .campus .campus-skip {
-  color: #d2dcea;
-  font-size: 0.75rem;
+  color: #e8ded2;
+  font-size: 0.72rem;
   white-space: nowrap;
-  text-decoration: none;
-  padding: 0.6rem 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #786a5c;
+  padding: 0.4rem 0;
 }
 .campus-skip span {
-  margin-left: 0.5rem;
-  color: #a5f3fc;
+  margin-left: 0.45rem;
+  color: #fb923c;
 }
 .campus-viewport {
   position: relative;
-  height: clamp(540px, 52vw, 710px);
-  background: radial-gradient(ellipse at 50% 55%, #223b56, #0a1122 75%);
+  height: clamp(540px, 49vw, 680px);
+  background: #24201b;
   isolation: isolate;
   overflow: hidden;
+  border-top: 1px solid #3d352e;
+  border-bottom: 1px solid #3d352e;
 }
 .campus canvas {
   display: block;
@@ -88,58 +96,100 @@
   cursor: grabbing;
 }
 .campus canvas:focus-visible {
-  outline: 2px solid #a5f3fc;
+  outline: 2px solid #fb923c;
   outline-offset: -4px;
 }
 .campus-vignette {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, #080f2050, transparent 18%, transparent 65%, #080f2090);
+  background: linear-gradient(180deg, #1c19172b, transparent 16%, transparent 78%, #1c19175e);
 }
 .campus-hud {
   position: absolute;
-  top: 1.4rem;
-  left: 1.6rem;
-  right: 1.6rem;
+  top: 1.3rem;
+  left: 1.5rem;
+  right: 1.5rem;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
   pointer-events: none;
 }
-.campus-location {
+.campus-mission {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 180px;
+  max-width: 270px;
+  padding: 0.5rem 0.65rem;
+  background: #1c1917c9;
+  border-radius: 4px;
+}
+.campus-mission-name {
+  color: #f4eee5;
   font-size: 0.65rem;
-  letter-spacing: 0.13em;
-  font-weight: 600;
-  color: #d2e6ff;
+  font-weight: 500;
+}
+.campus-mission-detail {
+  color: #c5bbaa;
+  font-size: 0.58rem;
+  line-height: 1.5;
+}
+.campus-mission progress {
+  display: block;
+  width: 100%;
+  height: 3px;
+  margin-top: 0.15rem;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  appearance: none;
+  background: #5c4b39;
+  color: #fb923c;
+  accent-color: #fb923c;
+}
+.campus-mission progress::-webkit-progress-bar {
+  background: #5c4b39;
+}
+.campus-mission progress::-webkit-progress-value {
+  background: #fb923c;
+}
+.campus-mission progress::-moz-progress-bar {
+  background: #fb923c;
+}
+.campus-location {
+  color: #bcb3a8;
+  font-size: 0.61rem;
+  letter-spacing: 0.04em;
 }
 .campus-location-sub {
   display: block;
-  margin-top: 0.4rem;
-  color: #92a5bd;
-  font-size: 0.6rem;
-  letter-spacing: 0.03em;
+  color: #8d8070;
+  margin-top: 0.35rem;
   padding-left: 1rem;
-  font-weight: 400;
+  font-size: 0.58rem;
+  letter-spacing: 0;
 }
 .campus-counters {
   display: flex;
-  gap: 0.85rem;
-  color: #b9c9de;
-  font-size: 0.65rem;
-  border: 1px solid #52657f70;
-  border-radius: 99px;
-  padding: 0.65rem 0.9rem;
-  background: #0b1524c9;
-  backdrop-filter: blur(12px);
+  gap: 0.8rem;
+  color: #c5bbaa;
+  font-size: 0.62rem;
+  line-height: 1.6;
+  padding: 0.4rem 0.65rem;
+  background: #1c1917b8;
+  border-radius: 4px;
+}
+.campus-counters span + span {
+  border-left: 1px solid #796c5966;
+  padding-left: 0.8rem;
 }
 .campus-counters b {
-  color: #f0f9ff;
-  font-weight: 600;
+  color: #f4eee5;
+  font-weight: 500;
 }
 .campus-counters i {
-  color: #67e8f9;
+  color: #fb923c;
   font-style: normal;
 }
 .campus-labels {
@@ -152,12 +202,12 @@
   position: absolute;
   transform: translate(-50%, -100%);
   padding: 0.2rem 0.4rem;
-  border-radius: 4px;
-  background: #102139cc;
-  color: #a5f3fc;
+  border-radius: 3px;
+  background: #f97316;
+  color: #1c1917;
   font-size: 0.55rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 .campus-label {
   position: absolute;
@@ -168,69 +218,100 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.15rem;
-  background: #101b2de8;
-  border: 1px solid var(--station);
-  border-radius: 8px;
-  padding: 0.4rem 0.65rem;
+  gap: 0.16rem;
+  background: #221c16eb;
+  border: 1px solid #bca18066;
+  border-radius: 999px;
+  padding: 0.3rem 0.6rem;
   font: inherit;
-  color: #f0f9ff;
-  font-size: 0.65rem;
+  color: #f3e8d9;
+  font-size: 0.59rem;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 3px 14px #0005;
+  box-shadow: 0 3px 8px #0c0a0933;
   white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .campus-label::after {
   content: "";
   position: absolute;
   top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
   width: 1px;
-  height: 12px;
-  background: var(--station);
+  height: 10px;
+  background: #d4b58dcc;
 }
 .campus-label span {
-  color: var(--station);
+  display: none;
+  color: #c6b39c;
+  font-size: 0.54rem;
+  font-weight: 400;
+}
+.campus-label:is(:hover, :focus-visible, .is-hovered, .is-nearby) span {
+  display: block;
+}
+.campus-label.is-met::before {
+  content: "✓";
+  position: absolute;
+  left: -0.45rem;
+  top: -0.45rem;
+  width: 15px;
+  height: 15px;
+  background: #b1ba8a;
+  color: #22251c;
+  border-radius: 50%;
   font-size: 0.55rem;
-  letter-spacing: 0.07em;
+  line-height: 15px;
 }
-.campus-label.is-met {
-  border-style: dashed;
+.campus-label:hover,
+.campus-label.is-hovered {
+  border-color: #fb923c;
+  background: #39291c;
 }
-.campus-label:hover {
-  background: #223450;
+.campus-label.is-nearby {
+  border-color: #fb923c;
+  background: #3c2c1d;
+  box-shadow:
+    0 0 0 2px #fb923c38,
+    0 3px 8px #0c0a0933;
+}
+.campus-label.is-nearby span {
+  color: #f3e8d9;
 }
 .campus-arrival {
   position: absolute;
-  left: 2rem;
-  bottom: 2rem;
-  width: 310px;
-  max-width: calc(100% - 4rem);
-  padding: 1.5rem;
-  border: 1px solid #778ca54d;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #15263ced, #101a2deb);
-  backdrop-filter: blur(18px);
-  box-shadow: 0 20px 50px #0004;
+  left: 1.6rem;
+  bottom: 1.6rem;
+  width: 240px;
+  max-width: calc(100% - 3.2rem);
+  padding: 1.1rem 1.2rem;
+  border-left: 2px solid #f97316;
+  background: #1c1917ed;
+  border-radius: 0 10px 10px 0;
 }
 .campus-arrival-kicker {
   display: block;
-  color: #a5f3fc;
-  font-size: 0.55rem;
-  letter-spacing: 0.15em;
-  font-weight: 600;
-  margin-bottom: 0.65rem;
+  color: #bbaa97;
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  margin-bottom: 0.55rem;
 }
 .campus-arrival h3 {
-  font-size: 1.45rem;
+  font-size: 1.2rem;
   font-weight: 500;
-  letter-spacing: -0.03em;
-  margin: 0 0 0.55rem;
+  letter-spacing: -0.035em;
+  margin: 0 0 0.5rem;
 }
 .campus-arrival p {
-  font-size: 0.8rem;
+  font-size: 0.73rem;
   line-height: 1.65;
-  color: #c0cfe0;
-  margin: 0 0 1.15rem;
+  color: #c5bbaa;
+  margin: 0 0 0.8rem;
 }
 .campus .campus-primary {
   display: inline-flex;
@@ -238,23 +319,23 @@
   justify-content: center;
   width: 100%;
   min-height: 44px;
-  padding: 0.75rem 1.15rem;
-  border: 1px solid #b4f5fc;
-  border-radius: 9px;
-  background: #a5f3fc;
-  color: #0b1d2e;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid #fb923c;
+  border-radius: 999px;
+  background: #f97316;
+  color: #1c1917;
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   transition:
     background 0.15s,
-    box-shadow 0.15s;
+    border-color 0.15s;
 }
 .campus .campus-primary:hover {
-  background: #cffafe;
-  box-shadow: 0 0 25px #67e8f930;
+  background: #fb923c;
+  border-color: #fdba74;
 }
 .campus .campus-primary:disabled {
   cursor: wait;
@@ -262,17 +343,94 @@
 }
 .campus-arrival-note {
   display: block;
+  font-size: 0.59rem;
+  line-height: 1.5;
+  color: #a99a88;
+  margin-top: 0.55rem;
+}
+.campus-tour-link,
+.campus-tour-stop {
+  background: transparent;
+  border: 0;
+  color: #d5c4ae;
+  font: inherit;
+  font-size: 0.7rem;
+  cursor: pointer;
+  padding: 0.6rem 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #79634e;
+}
+.campus-tour-link {
+  width: 100%;
+}
+.campus-tour-link span {
+  margin-left: 0.3rem;
+  color: #fb923c;
+}
+.campus-tour-link:hover,
+.campus-tour-stop:hover {
+  color: #fb923c;
+}
+.campus-tour-card {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  width: 310px;
+  max-width: calc(100% - 3rem);
+  padding: 1.1rem 1.25rem;
+  border-left: 2px solid #fb923c;
+  border-radius: 0 10px 10px 0;
+  background: #1c1917ed;
+}
+.campus-tour-step {
+  margin: 0 0 0.4rem;
+  color: #fb923c;
   font-size: 0.6rem;
-  text-align: center;
-  color: #a8b9cf;
-  margin-top: 0.7rem;
+  letter-spacing: 0.1em;
+}
+.campus-tour-card h3 {
+  margin: 0 0 0.45rem;
+  color: #f4eee5;
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.campus-tour-text {
+  color: #c5bbaa;
+  font-size: 0.74rem;
+  line-height: 1.65;
+  margin: 0 0 0.8rem;
+}
+.campus-tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.campus-tour-actions .campus-primary {
+  width: auto;
+  flex: 1 1 auto;
+  min-height: 38px;
+  font-size: 0.72rem;
+  padding: 0.6rem 0.8rem;
+}
+.campus-tour-actions .campus-primary span {
+  margin-left: 0.45rem;
+}
+.campus-tour-stop {
+  flex: 0 0 auto;
+  font-size: 0.65rem;
+}
+.campus.is-touring :is(.campus-arrival, .campus-touch, .campus-interact, .campus-toast, .campus-labels) {
+  display: none !important;
 }
 .campus-tools {
   position: absolute;
-  right: 1.25rem;
-  bottom: 1.25rem;
+  right: 1.1rem;
+  bottom: 1.1rem;
   display: flex;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 .campus-tools button,
 .campus-touch > button {
@@ -281,131 +439,151 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  background: #132239eb;
-  border: 1px solid #60738b70;
-  border-radius: 10px;
+  background: #29231deb;
+  border: 1px solid #8c765c70;
+  border-radius: 50%;
   font: inherit;
   font-size: 1.2rem;
-  color: #d8edff;
+  color: #ecddc9;
   cursor: pointer;
 }
 .campus-tools button:hover,
 .campus-tools button[aria-pressed="true"] {
-  background: #29445e;
-  border-color: #a5f3fc;
+  background: #493322;
+  border-color: #fb923c;
+}
+.campus-tools [data-world-tour-toggle] {
+  min-width: 44px;
+  font-size: 0.65rem;
 }
 .campus-interact {
   position: absolute;
   left: 50%;
-  bottom: 1.4rem;
+  bottom: 1.2rem;
   transform: translateX(-50%);
   padding: 0.8rem 1.1rem;
-  background: #d7f8ff;
-  border: 1px solid white;
-  border-radius: 10px;
-  color: #0c2133;
+  background: #f2e6d4;
+  border: 1px solid #f2e6d4;
+  border-radius: 99px;
+  color: #292019;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.77rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 0 25px #a5f3fc30;
+  box-shadow: 0 5px 20px #0c0a0940;
 }
 .campus kbd {
-  border: 1px solid #73859c70;
-  border-radius: 4px;
+  border: 1px solid #8f7c6666;
+  border-radius: 3px;
   padding: 0.15rem 0.3rem;
   font-family: inherit;
-  font-size: 0.65rem;
+  font-size: 0.62rem;
 }
 .campus-interact kbd {
-  margin-left: 0.65rem;
+  margin-left: 0.6rem;
 }
 .campus-toast {
   position: absolute;
-  top: 5rem;
+  top: 4rem;
   left: 50%;
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 3rem);
-  padding: 0.7rem 1rem;
-  border: 1px solid #67e8f970;
-  background: #10243ced;
-  color: #e0faff;
-  border-radius: 10px;
-  font-size: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #a98b6266;
+  background: #262018ed;
+  color: #f4e4cf;
+  border-radius: 4px;
+  font-size: 0.72rem;
   text-align: center;
   pointer-events: none;
 }
 .campus-touch {
   position: absolute;
-  bottom: 1.25rem;
-  left: 1.25rem;
-  right: 1.25rem;
+  bottom: 1.1rem;
+  left: 1.1rem;
+  right: 1.1rem;
   align-items: flex-end;
   justify-content: space-between;
   pointer-events: none;
   display: none;
 }
 .campus-joystick {
-  width: 92px;
-  height: 92px;
+  width: 88px;
+  height: 88px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #182e496b;
-  border: 1px solid #bedcff40;
+  background: #372c206b;
+  border: 1px solid #e1c39a66;
   border-radius: 50%;
   touch-action: none;
   pointer-events: auto;
 }
 .campus-joystick span {
   display: block;
-  width: 36px;
-  height: 36px;
-  background: #aed8edaa;
-  border: 1px solid #d4f3ff;
+  width: 34px;
+  height: 34px;
+  background: #d9b587bb;
+  border: 1px solid #ffe3bc;
   border-radius: 50%;
   pointer-events: none;
-  box-shadow: 0 0 20px #a5f3fc20;
 }
 .campus-touch > button {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   pointer-events: auto;
   touch-action: none;
   border-radius: 50%;
   margin-bottom: 15px;
 }
 .campus-dialog {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 380px;
+  position: fixed;
+  inset: auto 1.5rem 1.5rem auto;
+  margin: 0;
+  width: 320px;
   max-width: calc(100% - 2rem);
-  border: 1px solid #7388a2;
-  border-radius: 22px;
-  background: linear-gradient(140deg, #1a2c43, #0c1525);
-  color: #eef5ff;
-  padding: 2rem;
-  box-shadow: 0 25px 80px #0009;
+  max-height: min(540px, calc(100dvh - 3rem));
+  overflow: hidden;
+  border: 1px solid #aa8d67;
+  border-radius: 16px;
+  background: #f2e9dc;
+  color: #292019;
+  padding: 0;
+  box-shadow: 0 12px 40px #0c0a0940;
 }
 .campus-dialog::backdrop {
-  background: #02081799;
-  backdrop-filter: blur(5px);
+  background: #17120d20;
+}
+.campus-dialog-content {
+  position: relative;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform: translateZ(0);
+  padding: 1.4rem;
+  max-height: calc(var(--conversation-height, 540px) - 2px);
+}
+.campus.is-conversing .campus-labels {
+  display: none;
 }
 .campus-dialog-close {
   position: absolute;
+  z-index: 1;
   top: 0.55rem;
   right: 0.65rem;
   width: 38px;
   height: 38px;
-  border-radius: 8px;
+  border-radius: 50%;
   border: 0;
   background: transparent;
-  color: #c4d7ed;
+  color: #73604d;
   font-size: 1.5rem;
   cursor: pointer;
+}
+.campus-dialog-close:hover {
+  background: #e7dac6;
 }
 .campus-bot-face {
   width: 66px;
@@ -415,29 +593,30 @@
   justify-content: center;
   gap: 12px;
   margin-bottom: 1.2rem;
-  background: #08111f;
-  border: 5px solid #d6e4f4;
-  border-radius: 17px;
-  box-shadow: 0 0 22px #a5f3fc15;
+  background: #292019;
+  border: 5px solid #b7a58c;
+  border-radius: 12px;
   transform: rotate(-5deg);
 }
 .campus-bot-face span {
   width: 9px;
   height: 14px;
-  border-radius: 5px;
-  background: var(--robot-color, #a5f3fc);
-  box-shadow: 0 0 10px var(--robot-color, #a5f3fc);
+  border-radius: 3px;
+  background: var(--robot-color, #fb923c);
+}
+.campus-dialog .campus-eyebrow {
+  color: #826c51;
 }
 .campus-dialog h3 {
   margin: 0 0 0.8rem;
-  font-size: 1.9rem;
+  font-size: 1.8rem;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.05em;
 }
-.campus-dialog > p:not(.campus-eyebrow) {
-  color: #c4d3e5;
+.campus-dialog-content > p:not(.campus-eyebrow) {
+  color: #635340;
   line-height: 1.8;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   margin: 0 0 1.5rem;
 }
 .campus-dialog-continue {
@@ -446,7 +625,7 @@
   padding: 0.55rem;
   border: 0;
   background: transparent;
-  color: #b3c6dd;
+  color: #79644e;
   font: inherit;
   font-size: 0.75rem;
   cursor: pointer;
@@ -458,21 +637,20 @@
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   padding: 0.85rem 1.5rem;
-  border-top: 1px solid #2c3c53;
 }
 .campus-footer p {
-  color: #9fafc5;
-  font-size: 0.65rem;
+  color: #a99a88;
+  font-size: 0.64rem;
   line-height: 1.8;
   margin: 0;
 }
 .campus-footer p span > span {
-  margin: 0 0.35rem;
+  margin: 0 0.3rem;
 }
 .campus-footer button {
   font: inherit;
-  font-size: 0.65rem;
-  color: #a9bed5;
+  font-size: 0.64rem;
+  color: #bdad99;
   background: none;
   border: 0;
   text-decoration: underline;
@@ -481,70 +659,81 @@
   cursor: pointer;
 }
 .campus-destinations {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.2rem;
-  padding: 1rem 1.5rem;
-  background: #101a2b;
-  border-top: 1px solid #2c3c53;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 1.5rem;
+  padding: 1rem 0 1.1rem;
+  border-top: 1px solid #44403c;
+  gap: 1rem;
 }
 .campus-destinations > span {
-  font-size: 0.6rem;
-  color: #8fa5c0;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-right: auto;
+  display: none;
 }
 .campus-destinations a {
-  font-size: 0.65rem;
-  color: #d7e5f8;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: #e5d8c6;
   text-decoration: none;
-  padding: 0.4rem 0;
+  font-size: 0.73rem;
+  line-height: 1.5;
+  padding: 0.2rem 0;
+}
+.campus-destinations em {
+  color: #a38766;
+  font-size: 0.58rem;
+  font-style: normal;
 }
 .campus-destinations i {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: var(--station);
-  border-radius: 100%;
-  margin-right: 0.4rem;
+  display: none;
 }
 .campus-destinations a:hover {
-  color: #a5f3fc;
+  color: #fb923c;
 }
 .campus-storage,
 .campus-fallback {
-  font-size: 0.65rem;
-  color: #9fafc5;
+  font-size: 0.6rem;
+  color: #a39482;
   margin: 0;
-  padding: 0.75rem 1.5rem;
+  padding: 0 1.5rem 0.9rem;
 }
 .campus-portfolio-anchor {
   scroll-margin-top: 1rem;
+}
+.campus-viewport:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+.campus-viewport:fullscreen .campus-dialog {
+  max-height: calc(100dvh - 2rem);
+  overflow: hidden;
 }
 .campus-return {
   position: fixed;
   bottom: 1rem;
   left: 1rem;
   z-index: 100;
-  background: #102139;
-  color: #dff8ff !important;
-  border: 1px solid #66849f;
+  background: #292524;
+  color: #f5eada !important;
+  border: 1px solid #79634e;
   border-radius: 99px;
   padding: 0.7rem 1rem;
   font-family: "Inter", system-ui, sans-serif;
   font-size: 0.75rem;
   text-decoration: none !important;
-  box-shadow: 0 4px 20px #0005;
+  box-shadow: 0 4px 20px #0c0a0944;
 }
 .campus-return span {
-  color: #67e8f9;
+  color: #fb923c;
   padding-right: 0.5rem;
 }
 .campus :is(a, button):focus-visible,
 .campus-return:focus-visible {
-  outline: 3px solid #fde68a;
+  outline: 3px solid #fb923c;
   outline-offset: 3px;
 }
 @media (pointer: coarse), (max-width: 650px) {
@@ -555,12 +744,21 @@
     display: none;
   }
   .campus-tools {
-    bottom: 8rem;
-    flex-direction: column;
-    right: 1.3rem;
+    top: 4.9rem;
+    right: 1rem;
+    bottom: auto;
+    flex-direction: row;
+    gap: 0.3rem;
+  }
+  .campus-tools button {
+    width: 36px;
+    height: 36px;
+  }
+  .campus-toast {
+    top: 8rem;
   }
   .campus-interact {
-    bottom: 1.5rem;
+    bottom: 7.2rem;
     font-size: 0.7rem;
     padding: 0.7rem;
   }
@@ -576,31 +774,49 @@
     padding: 1.5rem 1.25rem 1.2rem;
     display: block;
   }
+  .campus h2 {
+    font-size: 2.7rem;
+  }
+  .campus-header .campus-eyebrow {
+    font-size: 0.58rem;
+    margin-bottom: 0.65rem;
+  }
+  .campus-header-side {
+    margin-top: 1rem;
+    max-width: 28rem;
+  }
   .campus-header p:not(.campus-eyebrow) {
-    max-width: 29rem;
     font-size: 0.75rem;
+    line-height: 1.65;
+    margin-bottom: 0.5rem;
   }
   .campus .campus-skip {
-    display: inline-block;
-    margin-top: 0.55rem;
-    font-size: 0.65rem;
+    font-size: 0.66rem;
   }
   .campus-viewport {
-    height: 600px;
+    height: 570px;
   }
   .campus-hud {
     top: 1rem;
     left: 1rem;
     right: 1rem;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.5rem;
   }
-  .campus-location-sub {
+  .campus-mission {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 0.4rem 0.55rem;
+    gap: 0.2rem;
+  }
+  .campus-mission-detail {
+    font-size: 0.56rem;
+  }
+  .campus-location {
     display: none;
   }
   .campus-counters {
-    font-size: 0.6rem;
-    padding: 0.5rem 0.7rem;
+    display: none;
   }
   .campus-arrival {
     left: 1rem;
@@ -608,37 +824,104 @@
     width: auto;
     right: 1rem;
     max-width: none;
-    padding: 1.1rem;
-  }
-  .campus-arrival h3 {
-    font-size: 1.25rem;
-  }
-  .campus-arrival p {
-    font-size: 0.75rem;
-    margin-bottom: 0.75rem;
-  }
-  .campus-label {
-    font-size: 0.55rem;
-    padding: 0.3rem 0.45rem;
-  }
-  .campus-label span {
-    font-size: 0.5rem;
-  }
-  .campus-footer {
     padding: 0.8rem 1rem;
   }
-  .campus-destinations {
-    padding: 0.85rem 1rem;
-    gap: 0.4rem 1rem;
+  .campus-arrival-kicker {
+    display: none;
   }
-  .campus-destinations > span {
-    width: 100%;
+  .campus-arrival h3 {
+    font-size: 1.1rem;
+  }
+  .campus-arrival p {
+    font-size: 0.7rem;
+    margin-bottom: 0.65rem;
+  }
+  .campus-arrival-note {
+    margin-top: 0.4rem;
+    font-size: 0.55rem;
+  }
+  .campus .campus-primary {
+    min-height: 42px;
+    padding: 0.6rem 1rem;
+  }
+  .campus-label {
+    font-size: 0.53rem;
+    padding: 0.3rem 0.4rem;
+  }
+  .campus-label span {
+    font-size: 0.49rem;
+  }
+  .campus-footer {
+    padding: 0.75rem 1rem;
+  }
+  .campus-destinations {
+    margin: 0 1rem;
+    padding: 0.9rem 0;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem 1rem;
   }
   .campus-destinations a {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
   }
   .campus-dialog {
-    padding: 1.5rem;
+    inset: auto 1rem 1rem auto;
+    width: 350px;
+    max-height: 48dvh;
+    padding: 0;
+  }
+  .campus-dialog-content {
+    padding: 1rem 1.1rem;
+  }
+  .campus-viewport:fullscreen .campus-dialog {
+    max-height: 48dvh;
+  }
+  .campus-dialog .campus-bot-face {
+    width: 48px;
+    height: 36px;
+    gap: 8px;
+    border-width: 4px;
+    margin-bottom: 0.65rem;
+  }
+  .campus-dialog .campus-bot-face span {
+    width: 6px;
+    height: 10px;
+  }
+  .campus-dialog .campus-eyebrow {
+    font-size: 0.55rem;
+    margin-bottom: 0.35rem;
+  }
+  .campus-dialog h3 {
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+  }
+  .campus-dialog-content > p:not(.campus-eyebrow) {
+    font-size: 0.77rem;
+    line-height: 1.6;
+    margin-bottom: 0.8rem;
+  }
+  .campus-tour-card {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    width: auto;
+    max-width: none;
+    padding: 0.85rem 1rem;
+  }
+  .campus-tour-card h3 {
+    font-size: 1.05rem;
+  }
+  .campus-tour-text {
+    font-size: 0.69rem;
+    line-height: 1.55;
+    margin-bottom: 0.6rem;
+  }
+  .campus-tour-actions {
+    gap: 0.6rem;
+  }
+  .campus-tour-actions .campus-primary {
+    min-height: 36px;
+    font-size: 0.68rem;
+    padding: 0.55rem 0.7rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
