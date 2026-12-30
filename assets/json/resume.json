@@ -1,11 +1,11 @@
 {
   "basics": {
     "name": "Jane Odum",
-    "label": "Ph.D. Candidate",
+    "label": "AI Researcher | Ph.D. in Computer Science",
     "image": "",
     "email": "janeodum41@gmail.com",
     "url": "https://janeodum.com",
-    "summary": "Computer Science Ph.D. candidate at the University of Georgia working on artificial intelligence for low-resource and resource-constrained environments: generative diffusion models for probabilistic time series forecasting, multi-channel and multimodal learning, on-device and offline inference with medical foundation models, low-resource African-language NLP, and epidemiological surveillance systems.",
+    "summary": "AI researcher with a Ph.D. in Computer Science from the University of Georgia, working on artificial intelligence for low-resource and resource-constrained environments: generative diffusion models for probabilistic time series forecasting, multi-channel and multimodal learning, on-device and offline inference with medical foundation models, low-resource African-language NLP, and epidemiological surveillance systems.",
     "location": {
       "city": "Athens",
       "countryCode": "US",
@@ -212,7 +212,8 @@
       "position": "Graduate Teaching Assistant, School of Computing",
       "location": "Athens, GA",
       "startDate": "2021-01-09",
-      "summary": "• Currently teaching CSCI 4720E: Computer Architecture (70 students).\n• Ten courses across computer science and machine learning, including Evolutionary Computing, Human-Computer Interaction, Software Engineering, Theory of Computation, Systems Programming and Numerical Simulations.\n• Recipient of the Outstanding Graduate Teaching Assistant Award, School of Computing."
+      "endDate": "2026",
+      "summary": "• Taught CSCI 4720E: Computer Architecture (70 students).\n• Ten courses across computer science and machine learning, including Evolutionary Computing, Human-Computer Interaction, Software Engineering, Theory of Computation, Systems Programming and Numerical Simulations.\n• Recipient of the Outstanding Graduate Teaching Assistant Award, School of Computing."
     },
     {
       "name": "Orbital Schools",

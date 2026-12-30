@@ -1,0 +1,67 @@
+<section id="explorer" class="explorer" aria-labelledby="explorer-title" hidden>
+  <div class="explorer-heading">
+    <div>
+      <p class="explorer-eyebrow">A little curiosity goes a long way</p>
+      <h2 id="explorer-title">Follow the signal<span aria-hidden="true">.</span></h2>
+      <p>Explore my work, try a quick AI challenge, and earn your Signal Finder badge.</p>
+    </div>
+    <div class="explorer-badge" data-explorer-badge>
+      <span class="explorer-spark" aria-hidden="true">✦</span>
+      <span data-explorer-rank>Curious visitor</span>
+      <strong data-explorer-score>0 / 100 XP</strong>
+    </div>
+  </div>
+
+  <div class="explorer-progress-label"><span>Your discovery trail</span><span data-explorer-count>0 of 4 missions complete</span></div>
+  <progress data-explorer-progress max="100" value="0" aria-label="Explorer experience points">0 / 100</progress>
+
+  <div class="explorer-missions">
+    <a class="explorer-mission" data-explorer-mission="research" href="{{ '/research/' | relative_url }}">
+      <span class="explorer-mission-top"><span class="explorer-number">01</span><span data-mission-status>+20 XP</span></span>
+      <h3>Find the questions</h3>
+      <p>Explore the ideas behind my research.</p>
+      <span class="explorer-mission-link">Explore research <span aria-hidden="true">↗</span></span>
+    </a>
+    <a class="explorer-mission" data-explorer-mission="projects" href="{{ '/projects/' | relative_url }}">
+      <span class="explorer-mission-top"><span class="explorer-number">02</span><span data-mission-status>+20 XP</span></span>
+      <h3>See AI in action</h3>
+      <p>Meet the projects built for real-world constraints.</p>
+      <span class="explorer-mission-link">Discover projects <span aria-hidden="true">↗</span></span>
+    </a>
+    <a class="explorer-mission" data-explorer-mission="publications" href="{{ '/publications/' | relative_url }}">
+      <span class="explorer-mission-top"><span class="explorer-number">03</span><span data-mission-status>+20 XP</span></span>
+      <h3>Go a little deeper</h3>
+      <p>Discover the papers behind the predictions.</p>
+      <span class="explorer-mission-link">Browse publications <span aria-hidden="true">↗</span></span>
+    </a>
+    <button type="button" class="explorer-mission" data-explorer-mission="quiz" data-quiz-start aria-expanded="false" aria-controls="explorer-quiz">
+      <span class="explorer-mission-top"><span class="explorer-number">04</span><span data-mission-status>+40 XP</span></span>
+      <span class="explorer-mission-title">Think like a researcher</span
+      ><span class="explorer-mission-description">Three questions. A new way to see AI.</span
+      ><span class="explorer-mission-link">Take the challenge <span aria-hidden="true">→</span></span>
+    </button>
+  </div>
+
+  <div id="explorer-quiz" class="explorer-quiz" hidden>
+    <p class="explorer-eyebrow" data-quiz-step></p>
+    <h3 data-quiz-question tabindex="-1"></h3>
+    <div class="explorer-answers" data-quiz-answers role="group" aria-label="Answer choices"></div>
+    <p class="explorer-feedback" data-quiz-feedback role="status"></p>
+    <button type="button" class="explorer-action" data-quiz-next hidden>Next question →</button>
+  </div>
+
+  <p class="explorer-completion" data-explorer-completion hidden>
+    <strong>Signal Finder unlocked.</strong> You connected the ideas, the work, and the evidence. Thanks for exploring!
+  </p>
+  <div class="explorer-footer">
+    <p data-explorer-storage>Progress stays in this browser. No account needed.</p>
+    <button type="button" data-explorer-reset>Reset progress</button>
+  </div>
+  <p class="explorer-sr-only" data-explorer-announcement role="status"></p>
+</section>
+<noscript>
+  <p>
+    Explore my <a href="{{ '/research/' | relative_url }}">research</a>, <a href="{{ '/projects/' | relative_url }}">projects</a>, and
+    <a href="{{ '/publications/' | relative_url }}">publications</a>. Enable JavaScript to try the Explorer challenge.
+  </p>
+</noscript>

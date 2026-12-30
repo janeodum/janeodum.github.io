@@ -12,6 +12,7 @@
       <meta http-equiv="refresh" content="3; url={{ redirect }}">
     {% endif %}
     {% include head.liquid %}
+    {% include explorer-assets.liquid %}
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -516,7 +517,7 @@
             <ul style="list-style: none; padding: 0; margin: 0;">
               <li style="margin-bottom: 0.5rem;"><a href="mailto:{{ site.data.socials.email }}" style="color: #a8a29e; font-size: 0.875rem; font-weight: 300; text-decoration: none;">{{ site.data.socials.email }}</a></li>
               <li style="color: #a8a29e; font-size: 0.875rem; font-weight: 300; margin-bottom: 0.5rem;">Athens, Georgia</li>
-              <li style="color: #a8a29e; font-size: 0.875rem; font-weight: 300;">University of Georgia</li>
+              <li style="color: #a8a29e; font-size: 0.875rem; font-weight: 300;">University of Georgia alumna</li>
             </ul>
           </div>
 
@@ -580,6 +581,9 @@
     {% include footer.liquid %}
 
     {% include scripts.liquid %}
+    <a class="explorer-return" data-explorer-return href="{{ '/#explorer' | relative_url }}" hidden>
+      <span aria-hidden="true">✦</span> Explorer <span data-explorer-score>0 / 100 XP</span>
+    </a>
 
     <script>
       // Initialize Lucide icons

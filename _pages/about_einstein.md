@@ -1,8 +1,8 @@
 # Bio and Research Focus
 
-## Current Position
+## About Me
 
-I’m a Ph.D. student in the NES Lab (Neuro-Symbolic Computing Lab) at University of Georgia, working under Dr. John Miller. My research focuses on advancing time series forecasting through generative models, machine learning, and deep learning techniques.
+I am an AI researcher with a Ph.D. in Computer Science from the University of Georgia. I completed my doctoral research in the NES Lab (Neuro-Symbolic Computing Lab), advised by Dr. John A. Miller. My research focuses on advancing time series forecasting through generative models, machine learning, and deep learning techniques.
 
 ## What I Do
 

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {% include explorer-assets.liquid %}
   <title>{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}</title>
 
   <!-- This layout hand-rolls its own head, so it does not pick up the description
@@ -286,7 +287,7 @@
             <div class="flex items-end justify-between">
               <div>
                 <p class="max-w-xs text-stone-300 text-sm sm:text-base md:text-lg font-light">
-                  NES Lab (Neuro-Symbolic Computing Lab), University of Georgia, under Dr. John Miller
+                  Building practical AI for low-resource environments. Ph.D., University of Georgia.
                 </p>
                 <div class="mt-4 flex items-center gap-4 flex-wrap">
                   <div class="flex items-center gap-1 text-stone-300">
@@ -295,13 +296,13 @@
                   </div>
                   <div class="flex items-center gap-1 text-stone-300">
                     <i data-lucide="calendar" class="h-4 w-4" style="stroke-width: 1.5;"></i>
-                    <span class="text-sm font-medium">Ph.D. Candidate, 2021 to present</span>
+                    <span class="text-sm font-medium">Ph.D. completed · 2026</span>
                   </div>
                 </div>
               </div>
-              <button class="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 backdrop-blur-md hover:bg-white/20 transition-all duration-200 hover:scale-110">
+              <a href="#explorer" aria-label="Start the Explorer challenge" title="Start the Explorer challenge" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10 backdrop-blur-md hover:bg-white/20 transition-all duration-200 hover:scale-110">
                 <i data-lucide="arrow-up-right" class="h-5 w-5 text-white" style="stroke-width: 1.5;"></i>
-              </button>
+              </a>
             </div>
           </div>
         </article>
@@ -387,13 +388,13 @@
             <span class="text-sm font-medium text-stone-400">Education</span>
             <div class="flex items-center gap-1 text-orange-400">
               <i data-lucide="graduation-cap" class="h-4 w-4" style="stroke-width: 1.5;"></i>
-              <span class="text-xs font-medium">2021</span>
+              <span class="text-xs font-medium">2021–2026</span>
             </div>
           </div>
           <div class="mt-4">
             <p class="text-sm text-stone-400 mb-2">Ph.D. in Computer Science</p>
             <span class="text-xl text-white font-medium">University of Georgia</span>
-            <p class="text-xs text-stone-500 mt-1">Expected Dec 2026 • Generative AI & Time Series</p>
+            <p class="text-xs text-stone-400 mt-1">Graduated 2026 • Generative AI & Time Series</p>
           </div>
         </article>
 
@@ -420,6 +421,8 @@
 
       </div>
     </section>
+
+    {% include explorer.liquid %}
 
     <!-- About Content Section -->
     <section class="bg-stone-900 border border-stone-800 rounded-[20px] md:rounded-[40px] mt-8 p-4 sm:p-6 md:p-10 shadow-[0_2.8px_2.2px_rgba(0,0,0,0.034),0_6.7px_5.3px_rgba(0,0,0,0.048),0_12.5px_10px_rgba(0,0,0,0.06),0_22.3px_17.9px_rgba(0,0,0,0.072),0_41.8px_33.4px_rgba(0,0,0,0.086),0_100px_80px_rgba(0,0,0,0.12)]">
@@ -482,7 +485,7 @@
           <ul class="space-y-2 text-sm font-light text-stone-400">
             <li><a href="mailto:{{ site.data.socials.email }}" class="hover:text-orange-400 transition-colors duration-200">{{ site.data.socials.email }}</a></li>
             <li class="hover:text-orange-400 transition-colors duration-200">Athens, Georgia</li>
-            <li class="hover:text-orange-400 transition-colors duration-200">University of Georgia</li>
+            <li class="hover:text-orange-400 transition-colors duration-200">University of Georgia alumna</li>
           </ul>
         </div>
 

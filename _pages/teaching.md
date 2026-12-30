@@ -21,7 +21,7 @@ nav_order: 6
 
 ## Graduate Teaching Assistant
 
-School of Computing, University of Georgia, January 2021 to present.
+School of Computing, University of Georgia, during my Ph.D. (2021–2026).
 Recipient of the **Outstanding Graduate Teaching Assistant Award**.
 
 - **CSCI 4720E:** Computer Architecture  

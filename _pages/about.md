@@ -2,16 +2,16 @@
 layout: bento
 title: About
 permalink: /
-subtitle: Ph.D. Candidate in Computer Science
+subtitle: AI Researcher · Ph.D. in Computer Science
 cv_pdf: Jane_Odum_CV.pdf
 profile_image: odumprofile.jpg
 selected_papers: true
 social: true
 ---
 
-## Current Position
+## About Me
 
-I am a Computer Science Ph.D. candidate (expected December 2026) in the NES Lab (Neuro-Symbolic Computing Lab) at the University of Georgia, advised by Dr. John A. Miller. My dissertation develops diffusion-based generative models for probabilistic epidemiological time series forecasting.
+I am an AI researcher with a Ph.D. in Computer Science from the University of Georgia. I completed my doctoral research in the NES Lab (Neuro-Symbolic Computing Lab), advised by Dr. John A. Miller. My dissertation developed diffusion-based generative models for probabilistic epidemiological time series forecasting.
 
 In Summer 2025, I interned as a **Machine Learning Engineer at Stripe**, where I developed and deployed ML models for secret key leak detection, cutting detection latency from 4.5 days to under 1 hour and engineering large-scale feature pipelines in Spark/Databricks processing 500M+ records.
 
