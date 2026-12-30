@@ -12,7 +12,7 @@
       <meta http-equiv="refresh" content="3; url={{ redirect }}">
     {% endif %}
     {% include head.liquid %}
-    {% include explorer-assets.liquid %}
+    <link rel="stylesheet" href="{{ '/assets/css/campus.css' | relative_url }}">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -581,9 +581,7 @@
     {% include footer.liquid %}
 
     {% include scripts.liquid %}
-    <a class="explorer-return" data-explorer-return href="{{ '/#explorer' | relative_url }}" hidden>
-      <span aria-hidden="true">✦</span> Explorer <span data-explorer-score>0 / 100 XP</span>
-    </a>
+    <a class="campus-return" href="{{ '/#world' | relative_url }}"><span aria-hidden="true">◇</span> Return to the 3D campus</a>
 
     <script>
       // Initialize Lucide icons

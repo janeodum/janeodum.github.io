@@ -1,0 +1,83 @@
+<section id="world" class="campus" aria-labelledby="campus-title" data-campus data-base="{{ '/' | relative_url }}">
+  <div class="campus-header">
+    <div>
+      <p class="campus-eyebrow"><span aria-hidden="true"></span> Jane Odum’s research universe</p>
+      <h2 id="campus-title">Ideas live here<span>.</span></h2>
+      <p>A floating campus. A crew of robots. A different way to get to know my work.</p>
+    </div>
+    <a class="campus-skip" href="#portfolio">Skip to my portfolio <span aria-hidden="true">↘</span></a>
+  </div>
+
+  <div class="campus-viewport" data-world-viewport>
+    <canvas
+      data-world-canvas
+      tabindex="0"
+      aria-label="Interactive 3D research campus. Use W A S D or arrow keys to move, E to talk, and Space to jump. Drag to rotate the view."
+      aria-describedby="campus-controls"
+    ></canvas>
+    <div class="campus-vignette" aria-hidden="true"></div>
+    <div class="campus-hud" hidden data-world-hud>
+      <div class="campus-location">
+        <span class="campus-live-dot" aria-hidden="true"></span> ODUM CAMPUS <span class="campus-location-sub">Orbital outpost / 01</span>
+      </div>
+      <div class="campus-counters" aria-label="Exploration progress">
+        <span><b data-world-connections>0</b>/4 robots met</span><span><i aria-hidden="true">◇</i> <b data-world-signals>0</b>/8 signals</span>
+      </div>
+    </div>
+    <div class="campus-labels" data-world-labels hidden></div>
+
+    <div class="campus-arrival" data-world-arrival>
+      <span class="campus-arrival-kicker">YOUR ROBOT IS READY</span>
+      <h3>Welcome, explorer.</h3>
+      <p>Meet the crew, collect glowing signals, and wander through the ideas I’m building.</p>
+      <button class="campus-primary" type="button" data-world-enter disabled>Powering up the campus…</button>
+      <span class="campus-arrival-note" data-world-loading role="status">Loading the 3D world</span>
+    </div>
+
+    <div class="campus-tools" data-world-tools hidden aria-label="Camera and movement settings">
+      <button type="button" data-world-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+      <button type="button" data-world-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+      <button type="button" data-world-home aria-label="Return robot to the landing pad" title="Return to landing pad">⌂</button>
+      <button type="button" data-world-pause aria-pressed="false" aria-label="Pause world animation" title="Pause world">Ⅱ</button>
+    </div>
+    <div class="campus-touch" data-world-touch hidden>
+      <div class="campus-joystick" data-world-joystick role="group" aria-label="Touch movement joystick"><span data-world-stick></span></div>
+      <button type="button" data-world-jump aria-label="Jump">↑</button>
+    </div>
+    <button type="button" class="campus-interact" data-world-interact hidden>Talk to <span></span> <kbd>E</kbd></button>
+    <p class="campus-toast" data-world-toast role="status" hidden></p>
+
+    <dialog class="campus-dialog" data-world-dialog aria-labelledby="campus-dialog-title">
+      <button class="campus-dialog-close" type="button" data-world-close aria-label="Close conversation">×</button>
+      <div class="campus-bot-face" aria-hidden="true"><span></span><span></span></div>
+      <p class="campus-eyebrow" data-world-role></p>
+      <h3 id="campus-dialog-title" data-world-name></h3>
+      <p data-world-dialog-text></p>
+      <a class="campus-primary" data-world-dialog-link href="{{ '/research/' | relative_url }}">Explore research ↗</a>
+      <button class="campus-dialog-continue" type="button" data-world-continue>Keep exploring</button>
+    </dialog>
+  </div>
+
+  <div class="campus-footer">
+    <p id="campus-controls">
+      <span class="campus-desktop-hint"
+        ><kbd>W A S D</kbd> move <span>·</span> <kbd>E</kbd> talk <span>·</span> <kbd>Space</kbd> jump <span>·</span> </span
+      >Tap a place to walk there. Drag to look around.
+    </p>
+    <button type="button" data-world-reset hidden>Restart adventure</button>
+  </div>
+  <nav class="campus-destinations" aria-label="Campus destinations">
+    <span>Meet the crew</span>
+    <a href="{{ '/research/' | relative_url }}" data-destination="research"><i style="--station:#67e8f9" aria-hidden="true"></i> NOVA / Research</a>
+    <a href="{{ '/projects/' | relative_url }}" data-destination="projects"><i style="--station:#fdba74" aria-hidden="true"></i> BOLT / Projects</a>
+    <a href="{{ '/publications/' | relative_url }}" data-destination="publications"
+      ><i style="--station:#c4b5fd" aria-hidden="true"></i> ATLAS / Papers</a
+    >
+    <a href="#portfolio" data-destination="about"><i style="--station:#f9a8d4" aria-hidden="true"></i> PIXEL / About Jane</a>
+  </nav>
+  <p class="campus-storage" data-world-storage hidden>Exploration progress is saved in this browser.</p>
+  <noscript>
+    <p class="campus-fallback">The 3D campus needs JavaScript. You can still explore all my work using the destination links above.</p>
+  </noscript>
+</section>
+<div id="portfolio" class="campus-portfolio-anchor" tabindex="-1"></div>
